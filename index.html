@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskGo — Simplify Task Management, Boost Productivity</title>
+<meta name="description" content="TaskGo helps small teams plan, track and finish work together — boards, list and calendar views, comments, mentions and notifications in one calm workspace.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%236C3BFF' d='M16 2 30 16 16 30 2 16Z'/%3E%3Cpath fill='%23fff' d='M16 9l7 7-7 7-7-7Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --violet:#6c3bff; --violet2:#8b5cff; --violet-deep:#5527e0;
+  --ink:#0d0d17; --gray:#6b6f82; --gray2:#9aa0b4;
+  --line:#e7e8f2; --soft:#f5f5fb; --soft2:#efefff;
+  --radius:22px;
+  --shadow:0 24px 60px -18px rgba(64,38,160,.28),0 4px 18px rgba(64,38,160,.08);
+  --shadow-sm:0 10px 30px -12px rgba(64,38,160,.22);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  color:var(--ink); -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  background:#fff;
+  padding:0;
+  min-height:100vh;
+}
+::selection{background:#d9ccff}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+img,svg{display:block}
+.page{background:#fff;overflow:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,44px)}
+section{scroll-margin-top:84px}
+
+/* ---------- Nav ---------- */
+.nav{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .3s,box-shadow .3s}
+.nav.scrolled{background:rgba(255,255,255,.97);border-bottom-color:var(--line);box-shadow:0 10px 32px -18px rgba(64,38,160,.28)}
+.nav-in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;height:68px}
+.nav-in .logo{justify-self:start;color:var(--ink)}
+.nav-actions{display:flex;align-items:center;gap:18px;justify-self:end}
+.nav-login{font-size:13.5px;font-weight:650;color:var(--ink);min-height:44px;display:inline-flex;align-items:center}
+.nav-login:hover{color:var(--violet)}
+.logo .go{color:var(--violet);margin-left:-9px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;letter-spacing:-.02em;min-height:44px}
+.logo svg{width:28px;height:28px}
+.nav-links{display:flex;gap:clamp(18px,3.4vw,38px);list-style:none}
+.nav-links a{font-size:13.5px;font-weight:500;color:#33364a;padding:12px 2px;display:inline-flex;align-items:center;min-height:44px;position:relative}
+.nav-links a.active{font-weight:700;color:var(--ink)}
+.nav-links a::after{content:"";position:absolute;left:0;right:100%;bottom:8px;height:2px;border-radius:2px;background:var(--violet);transition:right .25s ease}
+.nav-links a:hover::after{right:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;font-weight:600;font-size:14px;min-height:46px;padding:12px 24px;transition:transform .2s ease,box-shadow .2s ease,background .2s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-dark{background:#10101c;color:#fff;padding:11px 22px;min-height:44px;font-size:13.5px}
+.btn-dark:hover{background:#262640;transform:translateY(-1px)}
+.btn-primary{background:linear-gradient(135deg,var(--violet2),var(--violet) 55%,var(--violet-deep));color:#fff;box-shadow:0 12px 26px -10px rgba(108,59,255,.65)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 18px 34px -10px rgba(108,59,255,.7)}
+.btn-ghost{background:rgba(255,255,255,.75);border:1px solid #d8d9e8;color:var(--ink)}
+.btn-ghost:hover{transform:translateY(-2px);border-color:#b9bce0;box-shadow:var(--shadow-sm)}
+.burger{display:none;width:44px;height:44px;border-radius:12px;align-items:center;justify-content:center;flex-direction:column;gap:5px}
+.burger span{width:20px;height:2px;background:var(--ink);border-radius:2px;transition:.3s}
+.burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger.open span:nth-child(2){opacity:0}
+.burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.mobile-menu{display:none;flex-direction:column;padding:6px 22px 18px;gap:2px;border-top:1px solid var(--line)}
+.mobile-menu a{padding:13px 4px;font-weight:600;font-size:15px;border-bottom:1px solid #f0f0f7;min-height:48px;display:flex;align-items:center}
+.mobile-menu .btn{margin-top:14px}
+.mobile-menu.show{display:flex}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;text-align:center;padding:clamp(44px,7vw,84px) 0 0;overflow:hidden;
+  background:linear-gradient(180deg,#f4f5ff 0%,#e6e9ff 34%,#dde3ff 55%,#eef0ff 78%,#fff 100%)}
+.cloud{position:absolute;pointer-events:none;fill:rgba(255,255,255,.94);
+  filter:blur(2.5px) drop-shadow(0 18px 24px rgba(120,130,220,.20))}
+.cloud.c1{width:560px;left:-150px;top:110px;animation:drift 26s ease-in-out infinite alternate}
+.cloud.c2{width:640px;right:-190px;top:80px;animation:drift 32s ease-in-out infinite alternate-reverse}
+.cloud.c3{width:460px;left:5%;top:320px;opacity:.82;animation:drift 38s ease-in-out infinite alternate}
+.cloud.c4{width:500px;right:2%;top:350px;opacity:.88;animation:drift 30s ease-in-out infinite alternate-reverse}
+@keyframes drift{from{transform:translateX(-26px)}to{transform:translateX(34px)}}
+.hero h1{position:relative;z-index:2;font-size:clamp(34px,5.6vw,58px);line-height:1.08;font-weight:800;letter-spacing:-.032em}
+.hero .sub{position:relative;z-index:2;margin:18px auto 0;max-width:520px;color:#565a70;font-size:clamp(14px,1.6vw,16px);line-height:1.6}
+.hero-cta{position:relative;z-index:2;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.hero-cta .btn{padding:14px 30px;font-size:14.5px}
+.dash-zone{position:relative;z-index:2;max-width:1060px;margin:clamp(40px,6vw,64px) auto 0;padding:0 clamp(14px,3vw,30px)}
+.chip{position:absolute;z-index:5;display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.92);border:1px solid #e3e4f2;border-radius:999px;padding:6px 13px 6px 7px;font-size:11.5px;font-weight:600;color:#33364a;box-shadow:0 10px 24px -10px rgba(64,38,160,.35);animation:bob 5s ease-in-out infinite}
+.chip .dot{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:8.5px;font-weight:700}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.chip-analyst{left:2%;top:-34px}
+.chip-prog{right:1%;top:-30px;animation-delay:-1.6s}
+.chip-web{left:-148px;top:118px;animation-delay:-2.8s}
+.chip-hr{right:-162px;top:150px;animation-delay:-.9s}
+.hero-fade{position:relative;z-index:3;height:70px;margin-top:-70px;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 88%);pointer-events:none}
+
+/* avatars */
+.av{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:9.5px;font-weight:700;border:2px solid #fff;flex:none}
+.av-stack{display:flex}
+.av-stack .av{margin-left:-8px}
+.av-stack .av:first-child{margin-left:0}
+
+/* ---------- Dashboard mockup ---------- */
+.dash{background:#fff;border:1px solid #e6e7f4;border-radius:20px;box-shadow:var(--shadow);text-align:left;overflow:hidden;transform-style:preserve-3d;will-change:transform}
+.dash-top{display:flex;align-items:center;gap:22px;padding:14px 22px;border-bottom:1px solid #eef0f8}
+.dash-logo{display:flex;align-items:center;gap:7px;font-weight:800;font-size:15px;color:var(--ink)}
+.dash-logo .go{color:var(--violet);margin-left:-7px}
+.md-top .go{color:var(--violet)}
+.dash-logo svg{width:21px;height:21px}
+.dash-tabs{display:flex;gap:20px;margin-left:8px}
+.dash-tabs span{font-size:11.5px;font-weight:500;color:#7a7e94;padding:6px 2px;position:relative}
+.dash-tabs span.on{color:var(--ink);font-weight:700}
+.dash-tabs span.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--violet);border-radius:2px}
+.dash-top-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.dash-search{display:flex;align-items:center;gap:7px;background:#f4f5fa;border:1px solid #e8eaf4;border-radius:999px;padding:7px 14px;font-size:11px;color:#9aa0b4;min-width:150px}
+.bell{position:relative;width:30px;height:30px;border-radius:50%;background:#f4f5fa;display:grid;place-items:center;font-size:13px}
+.bell::after{content:"";position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:#ff5c7a;border:1.5px solid #fff}
+.dash-body{padding:20px 22px 24px}
+.dash-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.dash-head h3{font-size:19px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.dash-head h3 small{color:var(--gray2);font-size:13px;font-weight:600}
+.view-tabs{display:flex;gap:4px;background:#f4f5fa;border-radius:999px;padding:3px;margin-left:10px}
+.view-tabs span{font-size:10.5px;font-weight:600;color:#7a7e94;padding:6px 12px;border-radius:999px}
+.view-tabs span.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(30,20,80,.1)}
+.dash-head-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.board-search{display:flex;align-items:center;gap:6px;border:1px solid #e4e6f2;border-radius:999px;padding:7px 13px;font-size:11px;color:#9aa0b4}
+.plus-btn{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--violet2),var(--violet-deep));color:#fff;font-size:17px;display:grid;place-items:center;box-shadow:0 8px 16px -6px rgba(108,59,255,.7);transition:transform .2s}
+.plus-btn:hover{transform:rotate(90deg) scale(1.06)}
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+.col{border-radius:14px;padding:12px;min-height:196px}
+.col h4{font-size:11px;font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.col h4 .n{margin-left:auto;background:rgba(255,255,255,.75);border-radius:999px;font-size:9.5px;padding:2px 7px;color:#565a70}
+.col .cdot{width:7px;height:7px;border-radius:50%}
+.col-todo{background:#fdf0f4}.col-proc{background:#eef3ff}.col-rev{background:#fff6e6}.col-done{background:#eafaf1}
+.task{background:#fff;border:1px solid rgba(20,16,60,.05);border-radius:11px;padding:12px;box-shadow:0 6px 16px -8px rgba(30,20,80,.18);transition:transform .22s ease,box-shadow .22s ease}
+.task:hover{transform:translateY(-4px);box-shadow:0 14px 26px -10px rgba(30,20,80,.28)}
+.task .tag{display:inline-block;font-size:8.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;margin-bottom:8px}
+.tag-pink{background:#ffe0ea;color:#c2255c}.tag-blue{background:#dbe7ff;color:#2456c8}.tag-amber{background:#ffe9c4;color:#9a6200}.tag-green{background:#c9f2dc;color:#0d7a44}
+.task h5{font-size:12.5px;font-weight:700;line-height:1.35;letter-spacing:-.01em}
+.task p{font-size:10px;color:#8a8ea3;line-height:1.5;margin-top:5px}
+.bar{height:5px;border-radius:99px;background:#eef0f7;margin:11px 0 9px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;width:0;transition:width 1.2s cubic-bezier(.22,1,.36,1)}
+.task-foot{display:flex;align-items:center;gap:8px;font-size:9.5px;color:#9aa0b4;font-weight:600}
+.task-foot .av{width:20px;height:20px;font-size:7.5px;border-width:1.5px}
+.task-foot .date{margin-left:auto;display:flex;align-items:center;gap:4px}
+.task.mini-task{margin-top:10px;padding:10px 12px}
+.task.mini-task h5{font-size:11.5px}
+.task.mini-task .task-foot{margin-top:7px}
+.ghost-card{margin-top:10px;border:1.5px dashed rgba(90,80,160,.25);border-radius:11px;padding:10px;text-align:center;font-size:10px;font-weight:600;color:#9aa0b4}
+.more-tasks{margin-top:8px;text-align:center;font-size:9.5px;font-weight:600;color:#a6aac0}
+
+/* ---------- Sections common ---------- */
+.section{padding:clamp(50px,6.5vw,80px) 0}
+.sec-head{text-align:center;max-width:640px;margin:0 auto clamp(32px,4.5vw,46px)}
+.sec-head h2{font-size:clamp(28px,4.2vw,42px);font-weight:800;letter-spacing:-.03em;line-height:1.14}
+.sec-head p{margin-top:14px;color:var(--gray);font-size:14.5px;line-height:1.65}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .6s ease,transform .6s cubic-bezier(.22,1,.36,1)}
+.hero .reveal{opacity:1;transform:none;transition:none}
+.hero h1{color:var(--ink)}
+.reveal.in{opacity:1;transform:none}
+.reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.16s}.reveal.d3{transition-delay:.24s}
+
+/* ---------- Logo strip ---------- */
+.logos{padding:8px 0 4px}
+.logos-in{display:flex;align-items:center;gap:clamp(18px,4vw,48px)}
+.logos p{font-size:12.5px;color:var(--gray);line-height:1.55;max-width:190px;flex:none}
+.logo-pills{display:flex;gap:14px;flex:1}
+.logo-pill{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:15px 6px;color:#6f7389;font-weight:750;font-size:15px;letter-spacing:.06em;background:#fff;transition:.25s;min-height:52px;text-align:center}
+.logo-pill:hover{border-color:#c9c2f5;color:var(--violet);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.logo-pill svg{width:20px;height:20px;flex:none;color:#8f94ab;transition:color .25s}
+.logo-pill:hover svg{color:var(--violet)}
+.wm-novara{font-family:Georgia,'Times New Roman',serif;font-weight:700;letter-spacing:.24em;font-size:14.5px}
+.wm-hexlab{font-weight:800;letter-spacing:-.02em;font-size:16.5px;text-transform:lowercase}
+.wm-loop{font-weight:700;letter-spacing:.01em;font-size:16px;text-transform:lowercase}
+.wm-koda{font-weight:800;letter-spacing:.3em;font-size:14.5px}
+
+/* ---------- Features bento ---------- */
+.bento{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.bcard{background:linear-gradient(165deg,#f7f7fd,#f1f1fa);border:1px solid #ececf6;border-radius:var(--radius);padding:26px;overflow:hidden;transition:transform .3s ease,box-shadow .3s ease}
+.bcard:hover{transform:translateY(-5px);box-shadow:var(--shadow-sm)}
+.bcard h3{font-size:16.5px;font-weight:750;letter-spacing:-.015em}
+.bcard>p{margin-top:8px;font-size:12.5px;color:var(--gray);line-height:1.6}
+.mini{background:#fff;border:1px solid #e9eaf4;border-radius:16px;padding:16px;margin-top:20px;box-shadow:0 12px 28px -18px rgba(64,38,160,.3)}
+.mini .mini-top{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--gray2);font-weight:600}
+.mini .big-num{font-size:21px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
+.stat-row{display:flex;align-items:center;gap:9px;font-size:10.5px;color:#565a70;font-weight:600;margin-top:11px}
+.stat-row .bar{flex:1;margin:0}
+.stat-row b{font-size:10px;color:var(--gray2);min-width:52px;text-align:right}
+.mini-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid #f1f1f8;font-size:11px;font-weight:650;color:#565a70}
+.mini-foot b{color:var(--violet);font-size:12px}
+.assign-row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f1f1f8}
+.assign-row:last-of-type{border-bottom:none}
+.assign-row .t{font-size:11.5px;font-weight:700;line-height:1.35}
+.assign-row .s{font-size:10px;color:var(--gray2);margin-top:2px}
+.pill-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:14px;background:linear-gradient(135deg,var(--violet2),var(--violet-deep));color:#fff;border-radius:999px;padding:11px;font-size:12px;font-weight:700;min-height:44px;transition:.2s}
+.pill-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.msg-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f1f1f8}
+.msg-row:last-child{border-bottom:none}
+.msg-row .av{width:32px;height:32px;font-size:10.5px;border:none}
+.msg-row .t{font-size:12px;font-weight:700}
+.msg-row .s{font-size:10.5px;color:var(--gray2)}
+.msg-row time{margin-left:auto;font-size:10px;color:var(--gray2);font-weight:600}
+.online{width:8px;height:8px;border-radius:50%;background:#2fbf71;flex:none}
+.bcard.wide{grid-column:span 2;display:grid;grid-template-columns:1fr 1.15fr;gap:26px;align-items:center}
+.chart{display:flex;align-items:flex-end;gap:9px;height:128px;padding-top:8px}
+.chart i{flex:1;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#c4b5fd,#8b5cff);min-height:12px;transition:height 1.1s cubic-bezier(.22,1,.36,1);position:relative}
+.chart i.hot{background:linear-gradient(180deg,var(--violet2),var(--violet-deep))}
+.chart-labels{display:flex;gap:9px;margin-top:9px}
+.chart-labels span{flex:1;text-align:center;font-size:9.5px;color:var(--gray2);font-weight:600}
+.proj-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f1f1f8;font-size:11.5px}
+.proj-row:last-child{border-bottom:none}
+.proj-row .k{color:var(--gray2);font-weight:600}
+.proj-row .v{font-weight:700;text-align:right}
+
+/* ---------- Why / stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding-bottom:34px}
+.stat{position:relative;border:1px solid #e9eaf6;border-radius:20px;padding:24px 24px 22px;min-height:198px;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#eef0ff 0%,#f7f8ff 42%,#fff 100%);transition:transform .3s ease,box-shadow .3s ease}
+.stat:hover{transform:translateY(-6px);box-shadow:var(--shadow-sm)}
+.stat:nth-child(2),.stat:nth-child(4){transform:translateY(34px)}
+.stat:nth-child(2):hover,.stat:nth-child(4):hover{transform:translateY(28px)}
+.stat .trend{position:absolute;top:20px;right:18px;font-size:10.5px;font-weight:800;color:#0d7a44;background:#e6f9ef;border-radius:999px;padding:4px 10px}
+.stat .trend.violet{color:var(--violet-deep);background:#ece5ff}
+.stat .spark{margin-top:16px;width:100%;height:34px}
+.stat .num{font-size:34px;font-weight:800;letter-spacing:-.03em}
+.stat p{margin-top:14px;font-size:12.5px;color:var(--gray);line-height:1.6;font-weight:500}
+
+/* ---------- Steps ---------- */
+.steps{display:grid;grid-template-columns:1fr 1.08fr;gap:clamp(22px,4vw,44px);align-items:stretch}
+.steps-visual{position:relative;border-radius:var(--radius);overflow:hidden;min-height:420px;
+  background:linear-gradient(155deg,#9d7bff 0%,#6c3bff 48%,#4c1fd6 100%)}
+.steps-visual::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;right:-160px;top:-160px;background:radial-gradient(circle,rgba(255,255,255,.35),transparent 65%)}
+.mini-dash{position:absolute;left:9%;top:11%;width:88%;background:#fff;border-radius:16px;box-shadow:0 34px 60px -20px rgba(24,6,80,.55);padding:20px;transform:rotate(-1.6deg)}
+.mini-dash .md-top{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;padding-bottom:14px;border-bottom:1px solid #eef0f8}
+.mini-dash .md-top svg{width:20px;height:20px}
+.md-grid{display:grid;grid-template-columns:104px 1fr;gap:16px;margin-top:16px}
+.md-side{display:flex;flex-direction:column;gap:4px}
+.md-side span{font-size:10.5px;font-weight:600;color:#7a7e94;padding:7px 10px;border-radius:8px;display:flex;align-items:center}
+.md-side span.on{background:var(--soft2);color:var(--violet)}
+.md-main h4{font-size:15px;font-weight:800;margin-bottom:12px}
+.md-task{display:flex;align-items:center;gap:9px;border:1px solid #eef0f8;border-radius:11px;padding:10px 12px;margin-bottom:9px;font-size:11px;font-weight:650}
+.md-task .check{width:17px;height:17px;border-radius:6px;border:1.5px solid #d8d9e8;flex:none;display:grid;place-items:center;font-size:10px;color:#fff}
+.md-task.done .check{background:var(--violet);border-color:var(--violet)}
+.md-task.done{color:#9aa0b4;text-decoration:line-through}
+.md-task .av{width:20px;height:20px;font-size:7.5px;margin-left:auto;border:none}
+.step-list{display:flex;flex-direction:column;gap:14px}
+.step{border:1px solid #e9eaf6;border-radius:18px;background:#fff;overflow:hidden;transition:.3s}
+.step.open{background:linear-gradient(165deg,#f4f5ff,#eef0ff);border-color:#ddd6ff;box-shadow:var(--shadow-sm)}
+.step-head{width:100%;display:flex;align-items:center;gap:16px;text-align:left;padding:20px 22px;min-height:64px}
+.step-num{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--violet2),var(--violet-deep));color:#fff;font-weight:800;font-size:13px;box-shadow:0 10px 20px -8px rgba(108,59,255,.7)}
+.step-head h3{font-size:16px;font-weight:750;letter-spacing:-.015em}
+.step-head p{font-size:12px;color:var(--gray);margin-top:3px;line-height:1.5}
+.step-head .chev{margin-left:auto;color:var(--gray2);transition:transform .3s;font-size:15px;flex:none}
+.step.open .chev{transform:rotate(180deg)}
+.step-body{max-height:0;overflow:hidden;transition:max-height .45s cubic-bezier(.22,1,.36,1)}
+.step.open .step-body{max-height:280px}
+.step-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:2px 22px 22px 76px}
+.step-card{background:#fff;border:1px solid #e9eaf4;border-radius:14px;padding:16px}
+.step-card h4{font-size:12.5px;font-weight:750}
+.step-card p{font-size:11px;color:var(--gray);line-height:1.55;margin-top:6px}
+.step-card .bar{margin:8px 0 0}
+.bar-meta{display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:var(--gray2);margin-top:14px}
+.bar-meta b{color:#565a70}
+
+/* ---------- Testimonials ---------- */
+.testi-viewport{overflow:hidden;padding:8px 0 24px;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 64px,#000 calc(100% - 64px),transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 64px,#000 calc(100% - 64px),transparent)}
+.testi-track{display:flex;width:max-content;animation:marquee 75s linear infinite;will-change:transform}
+.testi-viewport:hover .testi-track,.testi-viewport:focus-within .testi-track{animation-play-state:paused}
+.testi-group{display:flex;gap:18px;padding-right:18px}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.tcard{flex:0 0 min(352px,86vw);scroll-snap-align:start;background:linear-gradient(170deg,#f8f8fe,#f2f2fa);border:1px solid #ececf6;border-radius:var(--radius);padding:28px;display:flex;flex-direction:column;transition:transform .3s,box-shadow .3s}
+.tcard:hover{transform:translateY(-5px);box-shadow:var(--shadow-sm)}
+.stars{color:#ffb020;letter-spacing:3px;font-size:14px}
+.tcard blockquote{margin-top:16px;font-size:14.5px;line-height:1.7;color:#2c2f42;font-weight:500}
+.tperson{display:flex;align-items:center;gap:12px;margin-top:auto;padding-top:24px}
+.tperson .av{width:44px;height:44px;font-size:13px;border:none}
+.tperson .t{font-size:13.5px;font-weight:750}
+.tperson .s{font-size:11.5px;color:var(--gray2);margin-top:2px}
+.testi-note{text-align:center;font-size:11.5px;color:var(--gray2);margin-top:2px}
+
+/* ---------- Pricing ---------- */
+.toggle-row{display:flex;align-items:center;justify-content:center;gap:14px;margin:-14px 0 40px;font-size:13.5px;font-weight:650}
+.toggle-row .save{background:#e6f9ef;color:#0d7a44;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px}
+.switch{width:56px;height:32px;border-radius:999px;background:#e4e6f2;position:relative;transition:.3s;flex:none}
+.switch::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(30,20,80,.25);transition:.3s}
+.switch[aria-checked="true"]{background:var(--violet)}
+.switch[aria-checked="true"]::after{left:28px}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
+.plan{border:1px solid #e9eaf6;border-radius:24px;padding:32px 28px;background:#fff;display:flex;flex-direction:column;transition:transform .3s,box-shadow .3s}
+.plan:hover{transform:translateY(-6px);box-shadow:var(--shadow-sm)}
+.plan.hot{background:linear-gradient(165deg,#7a4bff,#5527e0);color:#fff;border:none;box-shadow:0 30px 56px -20px rgba(85,39,224,.6);position:relative}
+.plan .badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#10101c;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.05em;padding:7px 16px;border-radius:999px;white-space:nowrap}
+.plan h3{font-size:15px;font-weight:750}
+.plan .pdesc{font-size:12.5px;color:var(--gray);margin-top:7px;line-height:1.55}
+.plan.hot .pdesc{color:#d9ccff}
+.price{display:flex;align-items:baseline;gap:6px;margin:24px 0 4px}
+.price .amt{font-size:44px;font-weight:800;letter-spacing:-.035em}
+.price .per{font-size:12.5px;color:var(--gray2);font-weight:600}
+.plan.hot .per{color:#d9ccff}
+.bill-note{font-size:11px;color:var(--gray2);min-height:15px}
+.plan.hot .bill-note{color:#c9b8ff}
+.plan ul{list-style:none;margin:22px 0 28px;display:flex;flex-direction:column;gap:12px;font-size:13px;font-weight:550}
+.plan li{display:flex;gap:10px;align-items:flex-start;line-height:1.45}
+.plan li::before{content:"✓";flex:none;width:19px;height:19px;border-radius:50%;background:var(--soft2);color:var(--violet);display:grid;place-items:center;font-size:10.5px;font-weight:800;margin-top:1px}
+.plan.hot li::before{background:rgba(255,255,255,.2);color:#fff}
+.plan .btn{margin-top:auto;width:100%}
+.plan.hot .btn{background:#fff;color:var(--violet-deep)}
+.plan.hot .btn:hover{transform:translateY(-2px);box-shadow:0 14px 28px -10px rgba(0,0,0,.4)}
+
+/* ---------- FAQ + CTA + Footer ---------- */
+.faq{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.faq details{border:1px solid #e9eaf6;border-radius:16px;background:#fbfbfe;overflow:hidden}
+.faq summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:19px 22px;font-weight:700;font-size:14.5px;min-height:56px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:20px;color:var(--violet);font-weight:600;transition:transform .3s;flex:none}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 22px 20px;font-size:13.5px;color:var(--gray);line-height:1.7}
+.cta{position:relative;overflow:hidden;border-radius:28px;text-align:center;color:#fff;padding:clamp(44px,7vw,72px) 24px;
+  background:linear-gradient(150deg,#8b5cff,#6c3bff 45%,#4c1fd6)}
+.cta::before,.cta::after{content:"";position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.32),transparent 65%)}
+.cta::before{width:380px;height:380px;left:-130px;top:-170px}
+.cta::after{width:420px;height:420px;right:-150px;bottom:-220px}
+.cta h2{position:relative;z-index:1;font-size:clamp(27px,4.4vw,42px);font-weight:800;letter-spacing:-.03em;line-height:1.15}
+.cta p{position:relative;z-index:1;margin:15px auto 28px;max-width:460px;color:#e2d9ff;font-size:14.5px;line-height:1.65}
+.cta .btn{position:relative;z-index:1;background:#fff;color:var(--violet-deep);padding:15px 34px}
+.cta .btn:hover{transform:translateY(-2px);box-shadow:0 18px 34px -12px rgba(0,0,0,.45)}
+footer{border-top:1px solid var(--line);padding:44px 0 30px;background:#fbfbfe}
+.foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:36px}
+.foot-brand p{margin-top:14px;font-size:13px;color:var(--gray);line-height:1.65;max-width:270px}
+.foot-col h4{font-size:13px;font-weight:750;margin-bottom:16px}
+.foot-col a{display:flex;align-items:center;min-height:40px;font-size:13px;color:var(--gray);font-weight:500;transition:color .2s}
+.foot-col a:hover{color:var(--violet)}
+.foot-bottom{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:34px;padding-top:24px;border-top:1px solid var(--line);font-size:12px;color:var(--gray2)}
+.foot-bottom b{color:#565a70}
+.foot-bottom a{color:var(--gray2);text-decoration:none;transition:color .2s}
+.foot-bottom a:hover{color:var(--violet)}
+
+/* ---------- Modal ---------- */
+.modal-back{position:fixed;inset:0;z-index:100;background:rgba(24,14,64,.52);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px}
+.modal-back.show{display:flex}
+.modal{background:#fff;border-radius:24px;width:min(420px,100%);padding:34px 32px;position:relative;box-shadow:0 40px 80px -24px rgba(24,6,80,.6);animation:pop .35s cubic-bezier(.22,1,.36,1)}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.modal .x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;background:var(--soft);font-size:16px;color:#565a70}
+.modal h3{font-size:23px;font-weight:800;letter-spacing:-.025em;margin-top:14px}
+.modal>p{font-size:13px;color:var(--gray);line-height:1.6;margin-top:8px}
+.field{margin-top:18px}
+.field label{display:block;font-size:12px;font-weight:700;margin-bottom:8px}
+.field input{width:100%;border:1.5px solid #e0e2ef;border-radius:13px;padding:14px 16px;font-size:14.5px;font-family:inherit;min-height:50px;outline:none;transition:border-color .2s,box-shadow .2s}
+.field input:focus{border-color:var(--violet);box-shadow:0 0 0 4px rgba(108,59,255,.14)}
+.field .err{display:none;font-size:11.5px;color:#d6336c;font-weight:600;margin-top:7px}
+.field.bad input{border-color:#f06595}
+.field.bad .err{display:block}
+.modal .btn{width:100%;margin-top:24px;padding:15px}
+.modal .fine{text-align:center;font-size:11px;color:var(--gray2);margin-top:14px}
+.success{text-align:center;padding:12px 0 4px}
+.success .ring{width:72px;height:72px;margin:6px auto 18px;border-radius:50%;background:#e6f9ef;display:grid;place-items:center;font-size:32px;color:#0d7a44}
+[hidden]{display:none!important}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1500px){
+  .chip-web,.chip-hr{display:none}
+}
+@media (max-width:960px){
+  .dash-tabs{display:none}
+  .bento{grid-template-columns:1fr 1fr}
+  .bcard.wide{grid-column:span 2}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat:nth-child(2),.stat:nth-child(4){transform:none}
+  .stat:nth-child(2):hover,.stat:nth-child(4):hover{transform:translateY(-6px)}
+  .steps{grid-template-columns:1fr}
+  .steps-visual{min-height:380px}
+  .plans{grid-template-columns:1fr;max-width:460px;margin:0 auto}
+  .plan.hot{order:-1;margin-top:14px}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .logos-in{flex-direction:column;align-items:stretch}
+  .logos p{max-width:none;text-align:center}
+  .logo-pills{flex-wrap:wrap}
+  .logo-pill{flex:1 1 40%}
+}
+@media (max-width:680px){
+  .nav-in{display:flex;justify-content:space-between}
+  .nav-links,.nav-actions{display:none}
+  .burger{display:flex}
+  .hero{padding-top:42px}
+  .chip-web,.chip-hr{display:none}
+  .chip-analyst{left:0;top:-30px}
+  .chip-prog{right:0;top:-30px}
+  .dash-search,.board-search,.view-tabs{display:none}
+  .dash-body{padding:16px 14px 18px}
+  .dash-top{padding:12px 16px}
+  .kanban{grid-template-columns:1fr 1fr;gap:10px}
+  .col{min-height:0;padding:10px}
+  .task{padding:10px}
+  .task p{display:none}
+  .bento{grid-template-columns:1fr}
+  .bcard.wide{grid-column:span 1;grid-template-columns:1fr}
+  .stats{gap:12px;padding-bottom:6px}
+  .stat{min-height:0;padding:20px 18px}
+  .stat .num{font-size:28px}
+  .step-cards{grid-template-columns:1fr;padding-left:22px}
+  .steps-visual{min-height:340px}
+  .mini-dash{left:5%;width:95%}
+  .md-grid{grid-template-columns:1fr}
+  .md-side{display:none}
+  footer{padding:34px 0 24px}
+  .foot-grid{grid-template-columns:1fr 1fr;gap:24px 18px}
+  .foot-brand{grid-column:1/-1}
+  .foot-brand p{max-width:none;margin-top:10px}
+  .foot-col h4{margin-bottom:8px}
+  .foot-col a{min-height:36px}
+  .foot-bottom{margin-top:24px;padding-top:18px;flex-direction:column;gap:8px}
+  .hero-cta .btn{flex:1 1 150px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+  .reveal{opacity:1;transform:none}
+  .testi-viewport{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
+  .testi-track{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ================= NAV ================= -->
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#home" aria-label="TaskGo home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#6C3BFF" d="M16 1 31 16 16 31 1 16Z"/><path fill="#9D7BFF" d="M16 1 31 16H16Z"/><path fill="#fff" d="M16 9.5 22.5 16 16 22.5 9.5 16Z"/></svg>
+      Task<span class="go">Go</span>
+    </a>
+    <nav aria-label="Main">
+      <ul class="nav-links">
+        <li><a href="#home" class="active">Home</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#why">Why Choose</a></li>
+        <li><a href="#testimonial">Use cases</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+      </ul>
+    </nav>
+    <div class="nav-actions"><a class="nav-login" href="app.html">Log in</a><a class="btn btn-dark" href="contact.html">Contact Us</a></div>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#home">Home</a><a href="#features">Features</a><a href="#why">Why Choose</a>
+    <a href="#testimonial">Use cases</a><a href="#pricing">Pricing</a>
+    <a href="app.html">Log in</a>
+    <a class="btn btn-primary" href="app.html">Get Started Free</a>
+    <a class="btn btn-dark" href="contact.html">Contact Us</a>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="home">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="cloudShape" viewBox="0 0 340 150">
+      <ellipse cx="170" cy="112" rx="158" ry="34"/>
+      <ellipse cx="92" cy="96" rx="72" ry="40"/>
+      <ellipse cx="168" cy="72" rx="86" ry="54"/>
+      <ellipse cx="248" cy="94" rx="74" ry="42"/>
+      <ellipse cx="128" cy="52" rx="52" ry="36"/>
+      <ellipse cx="216" cy="56" rx="46" ry="32"/>
+    </symbol>
+  </defs></svg>
+  <svg class="cloud c1" aria-hidden="true"><use href="#cloudShape"/></svg>
+  <svg class="cloud c2" aria-hidden="true"><use href="#cloudShape"/></svg>
+  <svg class="cloud c3" aria-hidden="true"><use href="#cloudShape"/></svg>
+  <svg class="cloud c4" aria-hidden="true"><use href="#cloudShape"/></svg>
+  <div class="wrap">
+    <h1>Simplify Task Management<br>Boost Productivity</h1>
+    <p class="sub">Easily manage tasks and enhance productivity from start to finish.</p>
+    <div class="hero-cta">
+      <button class="btn btn-primary" data-open-signup>Get Started Free</button>
+      <a class="btn btn-ghost" href="#steps">See How It Works</a>
+    </div>
+  </div>
+
+  <div class="dash-zone" id="dashZone">
+    <span class="chip chip-analyst"><span class="dot" style="background:#ff8fab">A</span>Analyst</span>
+    <span class="chip chip-prog"><span class="dot" style="background:#4dabf7">P</span>Programmer</span>
+    <span class="chip chip-web"><span class="dot" style="background:#9775fa">W</span>Web Developer</span>
+    <span class="chip chip-hr"><span class="dot" style="background:#ffa94d">H</span>Human Resources</span>
+
+    <div class="dash" id="dash" aria-label="TaskGo dashboard preview">
+      <div class="dash-top">
+        <span class="dash-logo">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#6C3BFF" d="M16 1 31 16 16 31 1 16Z"/><path fill="#9D7BFF" d="M16 1 31 16H16Z"/><path fill="#fff" d="M16 9.5 22.5 16 16 22.5 9.5 16Z"/></svg>
+          Task<span class="go">Go</span>
+        </span>
+        <div class="dash-tabs">
+          <span class="on">Dashboard</span><span>My Tasks</span><span>My Teams</span>
+          <span>Boards</span><span>Calendar</span><span>Reports</span>
+        </div>
+        <div class="dash-top-right">
+          <span class="dash-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg> Search…</span>
+          <span class="bell" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#565a70" stroke-width="2" stroke-linecap="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg></span>
+          <span class="av" style="background:linear-gradient(135deg,#ff8fab,#f06595)">AR</span>
+        </div>
+      </div>
+      <div class="dash-body">
+        <div class="dash-head">
+          <h3>Task Boards <small>⌄</small></h3>
+          <div class="view-tabs"><span class="on">Board View</span><span>List View</span><span>Calendar</span></div>
+          <div class="dash-head-right">
+            <span class="board-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg> Search Tasks</span>
+            <span class="av-stack">
+              <span class="av" style="background:#9775fa">SM</span>
+              <span class="av" style="background:#4dabf7">JK</span>
+              <span class="av" style="background:#ffa94d">LP</span>
+              <span class="av" style="background:#63e6be">EC</span>
+              <span class="av" style="background:#e7e8f5;color:#6c3bff">+9</span>
+            </span>
+            <button class="plus-btn" aria-label="Add task">+</button>
+          </div>
+        </div>
+
+        <div class="kanban">
+          <div class="col col-todo">
+            <h4><span class="cdot" style="background:#f06595"></span>To Do<span class="n">3</span></h4>
+            <article class="task">
+              <span class="tag tag-pink">Research</span>
+              <h5>Competitive Analysis</h5>
+              <p>Map rival features and pricing before the Q1 planning session.</p>
+              <div class="bar"><i data-w="18" style="background:linear-gradient(90deg,#ff8fab,#f06595)"></i></div>
+              <div class="task-foot"><span class="av" style="background:#9775fa">SM</span>2 comments<span class="date"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Mar 12</span></div>
+            </article>
+            <article class="task mini-task"><span class="tag tag-pink">Planning</span><h5>Draft Q1 roadmap outline</h5><div class="task-foot"><span class="av" style="background:#f06595">HM</span>1 comment<span class="date"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Mar 13</span></div></article>
+            <div class="ghost-card">+ Add task</div>
+            <div class="more-tasks">+1 more task</div>
+          </div>
+          <div class="col col-proc">
+            <h4><span class="cdot" style="background:#4dabf7"></span>In Process<span class="n">5</span></h4>
+            <article class="task">
+              <span class="tag tag-blue">Design</span>
+              <h5>Dashboard UI Refinement</h5>
+              <p>Polish spacing, states and the new board header.</p>
+              <div class="bar"><i data-w="64" style="background:linear-gradient(90deg,#74c0fc,#4dabf7)"></i></div>
+              <div class="task-foot"><span class="av" style="background:#4dabf7">JK</span>5 comments<span class="date"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Mar 14</span></div>
+            </article>
+            <article class="task mini-task"><span class="tag tag-blue">Frontend</span><h5>Board drag-and-drop polish</h5><div class="task-foot"><span class="av" style="background:#9775fa">SM</span>4 comments<span class="date"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Mar 16</span></div></article>
+            <div class="ghost-card">+ Add task</div>
+            <div class="more-tasks">+3 more tasks</div>
+          </div>
+          <div class="col col-rev">
+            <h4><span class="cdot" style="background:#ffa94d"></span>In Review<span class="n">2</span></h4>
+            <article class="task">
+              <span class="tag tag-amber">Review</span>
+              <h5>Review Launch Checklist</h5>
+              <p>Check owners, due dates and open comments.</p>
+              <div class="bar"><i data-w="82" style="background:linear-gradient(90deg,#ffd43b,#ffa94d)"></i></div>
+              <div class="task-foot"><span class="av" style="background:#ffa94d">LP</span>3 comments<span class="date"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Mar 15</span></div>
+            </article>
+            <article class="task mini-task"><span class="tag tag-amber">Content</span><h5>Approve launch announcement</h5><div class="task-foot"><span class="av" style="background:#63e6be">EC</span>2 comments<span class="date"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Mar 15</span></div></article>
+            <div class="ghost-card">+ Add task</div>
+          </div>
+          <div class="col col-done">
+            <h4><span class="cdot" style="background:#2fbf71"></span>Completed<span class="n">8</span></h4>
+            <article class="task">
+              <span class="tag tag-green">Bug Fix</span>
+              <h5>Fix Progress Consistency</h5>
+              <p>Progress bars now stay in sync across every view.</p>
+              <div class="bar"><i data-w="100" style="background:linear-gradient(90deg,#63e6be,#2fbf71)"></i></div>
+              <div class="task-foot"><span class="av" style="background:#63e6be">EC</span>Done ✓<span class="date"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Mar 10</span></div>
+            </article>
+            <article class="task mini-task"><span class="tag tag-green">Release</span><h5>Ship mobile nav update</h5><div class="task-foot"><span class="av" style="background:#4dabf7">JK</span>Done ✓<span class="date"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Mar 09</span></div></article>
+            <div class="ghost-card">+ Add task</div>
+            <div class="more-tasks">+6 more tasks</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-fade"></div>
+</section>
+
+<!-- ================= FEATURE STRIP ================= -->
+<div class="logos">
+  <div class="wrap logos-in reveal">
+    <p>One workspace for boards, comments, calendar and reports.</p>
+    <div class="logo-pills">
+      <span class="logo-pill">Boards</span>
+      <span class="logo-pill">Comments</span>
+      <span class="logo-pill">Calendar</span>
+      <span class="logo-pill">Reports</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================= FEATURES ================= -->
+<section class="section" id="features">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Everything A Small Team<br>Needs To Stay On Track.</h2>
+      <p>Boards, assignments, comments and progress reports — built, working, and free to start.</p>
+    </div>
+
+    <div class="bento">
+      <article class="bcard reveal">
+        <h3>Smart Task Organization</h3>
+        <p>Create, categorize, and prioritize tasks using board, list and calendar views.</p>
+        <div class="mini">
+          <div class="mini-top"><span>Example workspace</span><span>View details →</span></div>
+          <div class="big-num">105 Tasks</div>
+          <div class="stat-row"><span style="width:74px">Not Started</span><span class="bar"><i data-w="34" style="background:#c3c7dc"></i></span><b>35 tasks</b></div>
+          <div class="stat-row"><span style="width:74px">In Progress</span><span class="bar"><i data-w="52" style="background:linear-gradient(90deg,#74c0fc,#4dabf7)"></i></span><b>53 tasks</b></div>
+          <div class="stat-row"><span style="width:74px">Completed</span><span class="bar"><i data-w="88" style="background:linear-gradient(90deg,#9775fa,#6c3bff)"></i></span><b>17 tasks</b></div>
+          <div class="mini-foot"><span>Due this week <b>12 tasks</b></span><span class="av-stack"><span class="av" style="background:#9775fa">SM</span><span class="av" style="background:#4dabf7">JK</span><span class="av" style="background:#ffa94d">LP</span><span class="av" style="background:#e7e8f5;color:#6c3bff">+6</span></span></div>
+        </div>
+      </article>
+
+      <article class="bcard reveal d1">
+        <h3>Assignments &amp; Invites</h3>
+        <p>Assign owners, set due dates, and invite teammates with one link.</p>
+        <div class="mini">
+          <div class="mini-top"><span style="font-size:12px;color:var(--ink);font-weight:750">Assignments</span><span>8:08</span></div>
+          <div class="assign-row">
+            <span class="av" style="background:#9775fa;width:32px;height:32px;border:none">HM</span>
+            <div><div class="t">User Journey Mapping &amp; Design System Setup</div><div class="s">Design team · Due Friday</div></div>
+          </div>
+          <div class="assign-row">
+            <span class="av" style="background:#4dabf7;width:32px;height:32px;border:none">MR</span>
+            <div><div class="t">Weekly sprint review &amp; status sync</div><div class="s">Product team · Due Monday</div></div>
+          </div>
+          <button class="pill-btn" data-open-signup>+ Create assignment</button>
+        </div>
+      </article>
+
+      <article class="bcard reveal d2">
+        <h3>Comments &amp; Mentions</h3>
+        <p>Discuss work on the task card, mention teammates, and get notified.</p>
+        <div class="mini">
+          <div class="mini-top"><span style="font-size:12px;color:var(--ink);font-weight:750">New Messages</span><span>•••</span></div>
+          <div class="msg-row"><span class="av" style="background:#f06595">HM</span><div><div class="t">Team member</div><div class="s">Online</div></div><span class="online"></span><time>9:30 AM</time></div>
+          <div class="msg-row"><span class="av" style="background:#4dabf7">MR</span><div><div class="t">Team member</div><div class="s">Online</div></div><span class="online"></span><time>9:30 AM</time></div>
+          <div class="msg-row"><span class="av" style="background:#ffa94d">LP</span><div><div class="t">Team member</div><div class="s">Online</div></div><span class="online"></span><time>9:30 AM</time></div>
+          <div class="msg-row"><span class="av" style="background:#63e6be">EC</span><div><div class="t">Team member</div><div class="s">Online</div></div><span class="online"></span><time>9:30 AM</time></div>
+        </div>
+      </article>
+
+      <article class="bcard wide reveal">
+        <div>
+          <h3>Progress Reports</h3>
+          <p>See completed, in-progress and overdue work on the dashboard and reports — everyone sees the same picture.</p>
+          <div class="stat-row" style="margin-top:20px"><span style="width:88px">This week</span><span class="bar"><i data-w="76" style="background:linear-gradient(90deg,#9775fa,#6c3bff)"></i></span><b>76% done</b></div>
+          <div class="stat-row"><span style="width:88px">On track</span><span class="bar"><i data-w="92" style="background:linear-gradient(90deg,#63e6be,#2fbf71)"></i></span><b>92% tasks</b></div>
+        </div>
+        <div class="mini" style="margin-top:0">
+          <div class="mini-top"><span style="font-size:12px;color:var(--ink);font-weight:750">Tasks completed</span><span>Last 7 days</span></div>
+          <div class="chart" id="chart">
+            <i data-h="38"></i><i data-h="56"></i><i data-h="44"></i><i data-h="70"></i><i data-h="62"></i><i data-h="88" class="hot"></i><i data-h="100" class="hot"></i>
+          </div>
+          <div class="chart-labels"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+        </div>
+      </article>
+
+      <article class="bcard reveal d1">
+        <h3>Workspace Overview</h3>
+        <p>Your workspace at a glance — owners, status and the team behind it.</p>
+        <div class="mini">
+          <div class="proj-row"><span class="k">Project Name</span><span class="v">Website Redesign</span></div>
+          <div class="proj-row"><span class="k">Support</span><span class="v">Marketing project</span></div>
+          <div class="proj-row"><span class="k">Progress</span><span class="v" style="color:var(--violet)">68% complete</span></div>
+          <div class="proj-row"><span class="k">Team</span>
+            <span class="av-stack">
+              <span class="av" style="background:#9775fa">SM</span><span class="av" style="background:#4dabf7">JK</span>
+              <span class="av" style="background:#ffa94d">LP</span><span class="av" style="background:#63e6be">EC</span>
+              <span class="av" style="background:#f06595">HM</span>
+            </span>
+          </div>
+          <div class="proj-row"><span class="k">Next</span><span class="v">Launch checklist</span></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHY ================= -->
+<section class="section" id="why" style="padding-top:10px">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Why Teams Choose TaskGo</h2>
+      <p>Boards, comments, mentions and notifications in one calm workspace — without the heavy setup.</p>
+    </div>
+    <div class="stats">
+      <article class="stat reveal"><span class="trend">Free</span><div class="num"><span data-count="5">0</span></div><svg class="spark" viewBox="0 0 200 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,30 34,26 68,28 102,19 136,21 168,12 200,7" fill="none" stroke="#6c3bff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><polyline points="0,30 34,26 68,28 102,19 136,21 168,12 200,7 200,36 0,36" fill="#6c3bff" opacity=".10" stroke="none"/></svg><p>Team members included free on Starter.</p></article>
+      <article class="stat reveal d1"><span class="trend">Views</span><div class="num"><span data-count="3">0</span></div><svg class="spark" viewBox="0 0 200 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,28 34,24 68,25 102,16 136,18 168,10 200,6" fill="none" stroke="#4dabf7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><polyline points="0,28 34,24 68,25 102,16 136,18 168,10 200,6 200,36 0,36" fill="#4dabf7" opacity=".10" stroke="none"/></svg><p>Ways to see work: board, list and calendar.</p></article>
+      <article class="stat reveal d2"><span class="trend violet">Cloud</span><div class="num"><span data-count="1">0</span></div><svg class="spark" viewBox="0 0 200 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,26 34,22 68,23 102,15 136,17 168,9 200,5" fill="none" stroke="#ffa94d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><polyline points="0,26 34,22 68,23 102,15 136,17 168,9 200,5 200,36 0,36" fill="#ffa94d" opacity=".10" stroke="none"/></svg><p>Shared workspace for tasks, comments and notifications.</p></article>
+      <article class="stat reveal d3"><span class="trend">No card</span><div class="num">$<span data-count="0">0</span></div><svg class="spark" viewBox="0 0 200 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="0,31 34,27 68,24 102,20 136,15 168,11 200,6" fill="none" stroke="#2fbf71" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><polyline points="0,31 34,27 68,24 102,20 136,15 168,11 200,6 200,36 0,36" fill="#2fbf71" opacity=".10" stroke="none"/></svg><p>To start. Upgrade only when your team grows past five.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STEPS ================= -->
+<section class="section" id="steps" style="padding-top:10px">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Get Started In Just 3 Easy Steps</h2>
+      <p>Create a workspace, invite your team, and start moving tasks.</p>
+    </div>
+    <div class="steps">
+      <div class="steps-visual reveal" aria-hidden="true">
+        <div class="mini-dash">
+          <div class="md-top">
+            <svg viewBox="0 0 32 32"><path fill="#6C3BFF" d="M16 1 31 16 16 31 1 16Z"/><path fill="#9D7BFF" d="M16 1 31 16H16Z"/><path fill="#fff" d="M16 9.5 22.5 16 16 22.5 9.5 16Z"/></svg>
+            Task<span class="go">Go</span>
+            <span class="av-stack" style="margin-left:auto"><span class="av" style="background:#9775fa">SM</span><span class="av" style="background:#4dabf7">JK</span><span class="av" style="background:#ffa94d">LP</span></span>
+          </div>
+          <div class="md-grid">
+            <div class="md-side">
+              <span class="on"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:7px"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Dashboard</span><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:7px"><path d="M4 12.5 9.5 18 20 6.5"/></svg>My Tasks</span><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:7px"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.8-3.4 3.2-5 6-5s5.2 1.6 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 15.2c2.3.3 4 1.8 4.6 4.8"/></svg>My Teams</span>
+              <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:7px"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Reporting</span><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:7px"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5Z"/></svg>Boards</span><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:7px"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>Calendar</span><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px;margin-right:7px"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>Settings</span>
+            </div>
+            <div class="md-main">
+              <h4>Task Boards</h4>
+              <div class="md-task done"><span class="check">✓</span>Plan the sprint<span class="av" style="background:#9775fa">SM</span></div>
+              <div class="md-task done"><span class="check">✓</span>Assign owners<span class="av" style="background:#4dabf7">JK</span></div>
+              <div class="md-task"><span class="check"></span>Review launch checklist<span class="av" style="background:#ffa94d">LP</span></div>
+              <div class="md-task"><span class="check"></span>Ship the weekly update<span class="av" style="background:#63e6be">EC</span></div>
+              <div class="bar" style="margin-top:14px"><i data-w="68" style="background:linear-gradient(90deg,#9775fa,#6c3bff)"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-list">
+        <article class="step open reveal">
+          <button class="step-head" aria-expanded="true">
+            <span class="step-num">01</span>
+            <span><h3>Simple And Fast Setup</h3><p>Create your workspace and first board in minutes — no training needed.</p></span>
+            <span class="chev">⌄</span>
+          </button>
+          <div class="step-body"><div class="step-cards">
+            <div class="step-card"><h4>Create your workspace</h4><p>Name your workspace and add your first tasks to the board.</p><div class="bar-meta"><span>Workspace ready</span><b>Step 1</b></div><div class="bar"><i data-w="80" style="background:linear-gradient(90deg,#9775fa,#6c3bff)"></i></div></div>
+            <div class="step-card"><h4>Invite your team</h4><p>Share one invite link — teammates join your workspace as members.</p><div class="bar-meta"><span>Invite sent</span><b>Step 2</b></div><div class="bar"><i data-w="55" style="background:linear-gradient(90deg,#74c0fc,#4dabf7)"></i></div></div>
+          </div></div>
+        </article>
+        <article class="step reveal d1">
+          <button class="step-head" aria-expanded="false">
+            <span class="step-num">02</span>
+            <span><h3>Work Together Effortlessly</h3><p>Assign owners and discuss work right on the task card.</p></span>
+            <span class="chev">⌄</span>
+          </button>
+          <div class="step-body"><div class="step-cards">
+            <div class="step-card"><h4>Comments &amp; mentions</h4><p>Every discussion stays on its task, and mentions notify teammates.</p><div class="bar-meta"><span>Discussion</span><b>On task</b></div><div class="bar"><i data-w="70" style="background:linear-gradient(90deg,#ffd43b,#ffa94d)"></i></div></div>
+            <div class="step-card"><h4>Notifications</h4><p>Assignments, mentions and comments show up in your notification bell.</p><div class="bar-meta"><span>Updates</span><b>In app</b></div><div class="bar"><i data-w="64" style="background:linear-gradient(90deg,#63e6be,#2fbf71)"></i></div></div>
+          </div></div>
+        </article>
+        <article class="step reveal d2">
+          <button class="step-head" aria-expanded="false">
+            <span class="step-num">03</span>
+            <span><h3>Monitor Your Progress</h3><p>The dashboard shows what is done, overdue and next — at a glance.</p></span>
+            <span class="chev">⌄</span>
+          </button>
+          <div class="step-body"><div class="step-cards">
+            <div class="step-card"><h4>Progress reports</h4><p>Completion, status and priority charts from your actual tasks.</p><div class="bar-meta"><span>Reports</span><b>Built in</b></div><div class="bar"><i data-w="92" style="background:linear-gradient(90deg,#9775fa,#6c3bff)"></i></div></div>
+            <div class="step-card"><h4>Due dates &amp; calendar</h4><p>See deadlines on the calendar and overdue work on the dashboard.</p><div class="bar-meta"><span>Deadlines</span><b>Visible</b></div><div class="bar"><i data-w="48" style="background:linear-gradient(90deg,#ff8fab,#f06595)"></i></div></div>
+          </div></div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= USE CASES ================= -->
+<section class="section" id="testimonial" style="padding-top:10px">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Made For Small Teams<br>That Ship Every Week</h2>
+      <p>No invented logos or numbers — just the jobs TaskGo is built to do well.</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="testi-viewport reveal" aria-label="Use cases">
+    <div class="testi-track" id="testiTrack">
+    <div class="testi-group" id="testiGroup">
+      <article class="tcard"><div class="stars">TaskGo</div>
+        <blockquote>Plan the week on one board. Drag tasks across columns and see what is blocked at a glance.</blockquote>
+        <div class="tperson"><span class="av" style="background:#9775fa">SP</span><div><div class="t">Sprint planning</div><div class="s">For product teams</div></div></div>
+      </article>
+      <article class="tcard"><div class="stars">TaskGo</div>
+        <blockquote>Keep client briefs and comments on the task card, not scattered across chats.</blockquote>
+        <div class="tperson"><span class="av" style="background:#4dabf7">CW</span><div><div class="t">Client work</div><div class="s">For agencies</div></div></div>
+      </article>
+      <article class="tcard"><div class="stars">TaskGo</div>
+        <blockquote>Open the dashboard, check due-today work, and spot overdue tasks before standup.</blockquote>
+        <div class="tperson"><span class="av" style="background:#ffa94d">DC</span><div><div class="t">Daily check-in</div><div class="s">For remote teams</div></div></div>
+      </article>
+      <article class="tcard"><div class="stars">TaskGo</div>
+        <blockquote>Invite teammates with one link. They join the workspace and pick up their tasks right away.</blockquote>
+        <div class="tperson"><span class="av" style="background:#63e6be">TI</span><div><div class="t">Team invites</div><div class="s">For growing teams</div></div></div>
+      </article>
+      <article class="tcard"><div class="stars">TaskGo</div>
+        <blockquote>Start free with up to five members and unlimited tasks. No card, no setup project.</blockquote>
+        <div class="tperson"><span class="av" style="background:#f06595">FS</span><div><div class="t">Free to start</div><div class="s">For small businesses</div></div></div>
+      </article>
+    </div>
+    </div>
+    </div>
+    <p class="testi-note">Hover to pause · what TaskGo does, in plain words</p>
+  </div>
+</section>
+
+<!-- ================= PRICING ================= -->
+<section class="section" id="pricing" style="padding-top:10px">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Simple Pricing That<br>Scales With Your Team</h2>
+      <p>Start free, upgrade when your team grows. No hidden fees, cancel anytime.</p>
+    </div>
+    <div class="toggle-row reveal">
+      <span id="lblMonthly">Monthly</span>
+      <button class="switch" id="billSwitch" role="switch" aria-checked="false" aria-label="Toggle yearly billing"></button>
+      <span id="lblYearly">Yearly</span><span class="save">SAVE UP TO 25%</span>
+    </div>
+    <div class="plans">
+      <article class="plan reveal">
+        <h3>Starter</h3><p class="pdesc">For personal projects and small teams getting organized.</p>
+        <div class="price"><span class="amt" data-m="0" data-y="0">$0</span><span class="per">/ user / month</span></div>
+        <div class="bill-note">Free forever</div>
+        <ul><li>Up to 5 team members</li><li>Unlimited tasks</li><li>Board, list &amp; calendar views</li><li>Comments, mentions &amp; notifications</li><li>Contact support</li></ul>
+        <button class="btn btn-ghost" data-plan-btn="starter">Start Free</button>
+      </article>
+      <article class="plan hot reveal d1">
+        <span class="badge">FOR GROWING TEAMS</span>
+        <h3>Professional</h3><p class="pdesc">For growing teams that need more room and insight.</p>
+        <div class="price"><span class="amt" data-m="12" data-y="9">$12</span><span class="per">/ user / month</span></div>
+        <div class="bill-note" data-note>Billed monthly</div>
+        <ul><li>Unlimited team members</li><li>Everything in Starter</li><li>Reports &amp; progress insights</li><li>Room to grow beyond 5 members</li></ul>
+        <button class="btn" data-plan-btn="professional">Upgrade to Professional</button>
+      </article>
+      <article class="plan reveal d2">
+        <h3>Enterprise</h3><p class="pdesc">For larger teams that want the same calm workspace at scale.</p>
+        <div class="price"><span class="amt" data-m="29" data-y="23">$29</span><span class="per">/ user / month</span></div>
+        <div class="bill-note" data-note>Billed monthly</div>
+        <ul><li>Everything in Professional</li><li>Unlimited team members</li><li>Reports &amp; progress insights</li><li>Contact support</li></ul>
+        <button class="btn btn-ghost" data-plan-btn="enterprise">Upgrade to Enterprise</button>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="section" id="faq" style="padding-top:6px">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Frequently Asked Questions</h2>
+      <p>Everything you need to know before your team makes the switch.</p>
+    </div>
+    <div class="faq reveal">
+      <details><summary>How long does it take to set up TaskGo?</summary><p>Most teams create their first board in under five minutes. Create a workspace, invite teammates with one link, and start assigning work right away — no training or migration project required.</p></details>
+      <details><summary>Can I use TaskGo for free?</summary><p>Yes. The Starter plan is free for up to five team members, with unlimited tasks. Upgrade only when your team grows past five members.</p></details>
+      <details><summary>Does TaskGo work on mobile?</summary><p>TaskGo works in your phone or tablet browser, so boards, comments and reports are available on the go — no separate app install needed.</p></details>
+      <details><summary>Can I change or cancel my plan anytime?</summary><p>Anytime. Paid plans are billed through Paddle, our payment provider. You can cancel from billing settings and keep access until the end of the paid period. Task data export is available in settings.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section style="padding:0 0 clamp(44px,5.5vw,64px)">
+  <div class="wrap">
+    <div class="cta reveal">
+      <h2>Ready To Simplify<br>Your Team's Work?</h2>
+      <p>Plan, track and finish work together in one calm workspace.</p>
+      <button class="btn" data-open-signup>Get Started Free</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="logo" href="#home">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#6C3BFF" d="M16 1 31 16 16 31 1 16Z"/><path fill="#9D7BFF" d="M16 1 31 16H16Z"/><path fill="#fff" d="M16 9.5 22.5 16 16 22.5 9.5 16Z"/></svg>
+          Task<span class="go">Go</span>
+        </a>
+        <p>The calm way for teams to plan, track and finish work together — from first task to final deadline.</p>
+      </div>
+      <div class="foot-col"><h4>Product</h4><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#steps">How it works</a><a href="#why">Why TaskGo</a></div>
+      <div class="foot-col"><h4>Company</h4><a href="#testimonial">Use cases</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div>
+      <div class="foot-col"><h4>Resources</h4><a href="#steps">Getting started</a><a href="#faq">FAQ</a><a href="refund.html">Refunds</a><a href="app.html">Sign in</a></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 TaskGo. All rights reserved.</span>
+      <span><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="refund.html">Refunds</a> · <a href="contact.html">Contact</a></span>
+    </div>
+  </div>
+</footer>
+</div><!-- /.page -->
+
+<!-- ================= SIGNUP MODAL ================= -->
+<div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <button class="x" id="modalClose" aria-label="Close">✕</button>
+    <div id="signupForm">
+      <span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#6C3BFF" d="M16 1 31 16 16 31 1 16Z"/><path fill="#9D7BFF" d="M16 1 31 16H16Z"/><path fill="#fff" d="M16 9.5 22.5 16 16 22.5 9.5 16Z"/></svg>Task<span class="go">Go</span></span>
+      <h3 id="modalTitle">Create your free workspace</h3>
+      <p>Set up your team board in minutes. No credit card required.</p>
+      <form id="form" novalidate>
+        <div class="field" id="fName">
+          <label for="inName">Your name</label>
+          <input id="inName" type="text" placeholder="Your full name" autocomplete="name">
+          <p class="err">Please enter your name.</p>
+        </div>
+        <div class="field" id="fEmail">
+          <label for="inEmail">Work email</label>
+          <input id="inEmail" type="email" placeholder="you@company.com" autocomplete="email">
+          <p class="err">Please enter a valid email address.</p>
+        </div>
+        <div class="field" id="fPassword" hidden>
+          <label for="inPassword">Password</label>
+          <input id="inPassword" type="password" placeholder="At least 8 characters" autocomplete="new-password">
+          <p class="err" id="passwordErr">Password needs at least 8 characters.</p>
+        </div>
+        <button class="btn btn-primary" type="submit" id="signupSubmit">Get Started Free</button>
+        <p class="fine">By continuing you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</p>
+      </form>
+    </div>
+    <div class="success" id="signupDone" hidden>
+      <div class="ring">✓</div>
+      <h3>You're on the board!</h3>
+      <p id="doneMsg" style="font-size:13.5px;color:var(--gray);line-height:1.65;margin-top:9px"></p>
+      <button class="btn btn-primary" id="doneClose" style="width:100%;margin-top:24px;padding:15px">Open Your Dashboard</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Nav shadow + mobile menu */
+  var nav = document.getElementById("nav");
+  addEventListener("scroll", function(){ nav.classList.toggle("scrolled", scrollY > 8); }, {passive:true});
+  var burger = document.getElementById("burger"), menu = document.getElementById("mobileMenu");
+  burger.addEventListener("click", function(){
+    var open = menu.classList.toggle("show");
+    burger.classList.toggle("open", open);
+    burger.setAttribute("aria-expanded", open);
+  });
+  menu.querySelectorAll("a").forEach(function(a){ a.addEventListener("click", function(){
+    menu.classList.remove("show"); burger.classList.remove("open"); burger.setAttribute("aria-expanded","false");
+  });});
+
+  /* Scroll reveal + bars + chart + counters */
+  function animateBars(scope){
+    scope.querySelectorAll(".bar i[data-w]").forEach(function(b){ b.style.width = b.dataset.w + "%"; });
+  }
+  function countUp(el){
+    if (el.dataset.done) return; el.dataset.done = "1";
+    var target = +el.dataset.count, t0 = null, dur = 900;
+    if (reduced){ el.textContent = target; return; }
+    function tick(ts){
+      if (!t0) t0 = ts;
+      var p = Math.min((ts - t0) / dur, 1);
+      el.textContent = p >= 1 ? target : Math.round(target * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(tick); else el.textContent = target;
+    }
+    requestAnimationFrame(tick);
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (!e.isIntersecting) return;
+      e.target.classList.add("in");
+      animateBars(e.target);
+      e.target.querySelectorAll("[data-count]").forEach(countUp);
+      io.unobserve(e.target);
+    });
+  }, {threshold:.08, rootMargin:"0px 0px 14% 0px"});
+  document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+
+  /* Hero bars animate on load; chart bars grow when visible */
+  setTimeout(function(){ animateBars(document.getElementById("dash")); }, 450);
+  var chart = document.getElementById("chart");
+  if (chart){
+    chart.querySelectorAll("i").forEach(function(b){ b.style.height = "10%"; });
+    new IntersectionObserver(function(en, obs){
+      if (!en[0].isIntersecting) return;
+      chart.querySelectorAll("i").forEach(function(b,i){
+        setTimeout(function(){ b.style.height = b.dataset.h + "%"; }, reduced ? 0 : i * 90);
+      });
+      obs.disconnect();
+    }, {threshold:.4}).observe(chart);
+  }
+
+  /* Dashboard gentle tilt (fine pointers only) */
+  var zone = document.getElementById("dashZone"), dash = document.getElementById("dash");
+  if (!reduced && matchMedia("(pointer:fine)").matches){
+    zone.addEventListener("mousemove", function(ev){
+      var r = zone.getBoundingClientRect();
+      var x = (ev.clientX - r.left) / r.width - .5, y = (ev.clientY - r.top) / r.height - .5;
+      dash.style.transform = "perspective(1400px) rotateY(" + (x*3.2) + "deg) rotateX(" + (-y*2.6) + "deg)";
+    });
+    zone.addEventListener("mouseleave", function(){ dash.style.transform = ""; });
+    dash.style.transition = "transform .35s ease-out";
+  }
+
+  /* Steps accordion */
+  document.querySelectorAll(".step-head").forEach(function(head){
+    head.addEventListener("click", function(){
+      var step = head.parentElement, wasOpen = step.classList.contains("open");
+      document.querySelectorAll(".step").forEach(function(s){
+        s.classList.remove("open");
+        s.querySelector(".step-head").setAttribute("aria-expanded","false");
+      });
+      if (!wasOpen){
+        step.classList.add("open");
+        head.setAttribute("aria-expanded","true");
+        animateBars(step);
+      }
+    });
+  });
+  animateBars(document.querySelector(".step.open"));
+
+  /* Use cases: seamless marquee — clone the group once, CSS loops it */
+  var group = document.getElementById("testiGroup");
+  if (group && !reduced){
+    var clone = group.cloneNode(true);
+    clone.removeAttribute("id");
+    clone.setAttribute("aria-hidden","true");
+    clone.querySelectorAll("a,button").forEach(function(el){ el.setAttribute("tabindex","-1"); });
+    group.parentElement.appendChild(clone);
+  }
+
+  /* Pricing toggle */
+  var sw = document.getElementById("billSwitch"), yearly = false;
+  function renderPrices(){
+    document.querySelectorAll(".price .amt").forEach(function(a){
+      var to = +(yearly ? a.dataset.y : a.dataset.m), from = parseInt(a.textContent.replace(/\D/g,""),10) || 0, t0=null;
+      if (reduced || from === to){ a.textContent = "$" + to; return; }
+      function tick(ts){ if(!t0)t0=ts; var p=Math.min((ts-t0)/450,1);
+        a.textContent = "$" + Math.round(from + (to-from)*p);
+        if (p<1) requestAnimationFrame(tick); }
+      requestAnimationFrame(tick);
+    });
+    document.querySelectorAll("[data-note]").forEach(function(n){
+      n.textContent = yearly ? "Billed yearly — 20% saved" : "Billed monthly";
+    });
+    document.getElementById("lblMonthly").style.opacity = yearly ? .45 : 1;
+    document.getElementById("lblYearly").style.opacity = yearly ? 1 : .45;
+  }
+  sw.addEventListener("click", function(){
+    yearly = !yearly;
+    sw.setAttribute("aria-checked", yearly);
+    renderPrices();
+  });
+  renderPrices();
+
+  /* Signup modal — creates a real cloud account. */
+  var cloudConfigured = false;
+  fetch("/api/health").then(function(r){ return r.json(); }).then(function(j){
+    cloudConfigured = !!(j && j.cloudConfigured);
+    if (cloudConfigured) document.getElementById("fPassword").hidden = false;
+  }).catch(function(){});
+  var back = document.getElementById("modalBack"),
+      formWrap = document.getElementById("signupForm"),
+      doneWrap = document.getElementById("signupDone"),
+      lastFocus = null;
+  function openModal(){
+    lastFocus = document.activeElement;
+    formWrap.hidden = false; doneWrap.hidden = true;
+    back.classList.add("show");
+    document.body.style.overflow = "hidden";
+    setTimeout(function(){ document.getElementById("inName").focus(); }, 60);
+  }
+  function closeModal(){
+    back.classList.remove("show");
+    document.body.style.overflow = "";
+    if (lastFocus) lastFocus.focus();
+  }
+  function showDone(name){
+    formWrap.hidden = true; doneWrap.hidden = false;
+    document.getElementById("doneMsg").textContent =
+      "Welcome aboard, " + name + ". Your free cloud workspace is ready — your first board is waiting.";
+  }
+  document.querySelectorAll("[data-open-signup]").forEach(function(b){ b.addEventListener("click", openModal); });
+  var planIntent = null;
+  document.querySelectorAll("[data-plan-btn]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var plan = b.getAttribute("data-plan-btn");
+      var interval = yearly ? "yearly" : "monthly";
+      fetch("/api/auth?action=me", {credentials:"same-origin"})
+        .then(function(r){
+          if (r.status === 200){
+            location.href = plan === "starter" ? "app.html"
+              : "app.html?plan=" + plan + "&interval=" + interval + "#/settings";
+          } else {
+            planIntent = plan === "starter" ? null : {plan:plan, interval:interval};
+            openModal();
+          }
+        })
+        .catch(function(){ planIntent = null; openModal(); });
+    });
+  });
+  document.getElementById("modalClose").addEventListener("click", closeModal);
+  document.getElementById("doneClose").addEventListener("click", function(){ location.href = "app.html"; });
+  back.addEventListener("click", function(e){ if (e.target === back) closeModal(); });
+  addEventListener("keydown", function(e){ if (e.key === "Escape" && back.classList.contains("show")) closeModal(); });
+
+  document.getElementById("form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = document.getElementById("inName").value.trim(),
+        email = document.getElementById("inEmail").value.trim(),
+        okName = name.length >= 2,
+        okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+    document.getElementById("fName").classList.toggle("bad", !okName);
+    document.getElementById("fEmail").classList.toggle("bad", !okEmail);
+    if (!okName || !okEmail) return;
+    function accountDone(){
+      showDone(name.split(" ")[0]);
+      var dest = planIntent
+        ? "app.html?plan=" + planIntent.plan + "&interval=" + planIntent.interval + "#/settings"
+        : "app.html";
+      setTimeout(function(){ location.href = dest; }, 1100);
+    }
+    if (!cloudConfigured){
+      document.getElementById("passwordErr").textContent =
+        "Service temporarily unavailable. Please try again in a few minutes.";
+      document.getElementById("fPassword").hidden = false;
+      document.getElementById("fPassword").classList.add("bad");
+      return;
+    }
+    var password = document.getElementById("inPassword").value;
+    var pwField = document.getElementById("fPassword");
+    if (password.length < 8){ pwField.classList.add("bad"); return; }
+    pwField.classList.remove("bad");
+    var submitBtn = document.getElementById("signupSubmit");
+    submitBtn.disabled = true;
+    fetch("/api/auth?action=signup", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      credentials:"same-origin",
+      body: JSON.stringify({name:name, email:email, password:password})
+    }).then(function(r){ return r.json().then(function(j){ return {status:r.status, json:j}; }); })
+    .then(function(r){
+      submitBtn.disabled = false;
+      if (r.status === 201){ accountDone(); return; }
+      var msgs = {
+        email_taken:"That email already has an account — open the app to sign in.",
+        password_too_short:"Password needs at least 8 characters.",
+        too_many_attempts:"Too many attempts. Wait a few minutes and try again."
+      };
+      document.getElementById("passwordErr").textContent =
+        msgs[r.json.error] || "Something went wrong. Try again.";
+      pwField.classList.add("bad");
+    }).catch(function(){
+      submitBtn.disabled = false;
+      document.getElementById("passwordErr").textContent = "Network error. Try again.";
+      pwField.classList.add("bad");
+    });
+  });
+  ["inName","inEmail","inPassword"].forEach(function(id){
+    document.getElementById(id).addEventListener("input", function(){
+      this.closest(".field").classList.remove("bad");
+    });
+  });
+})();
+</script>
+</body>
+</html>

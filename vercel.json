@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/api/billing/checkout", "destination": "/api/billing?action=checkout" },
+    { "source": "/api/billing/webhook", "destination": "/api/billing?action=webhook" },
+    { "source": "/api/billing/portal", "destination": "/api/billing?action=portal" }
+  ]
+}

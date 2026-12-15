@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskGo — Dashboard</title>
+<meta name="description" content="TaskGo workspace — plan, track and finish your work.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%236C3BFF' d='M16 2 30 16 16 30 2 16Z'/%3E%3Cpath fill='%23fff' d='M16 9l7 7-7 7-7-7Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" aria-label="Sidebar">
+    <a class="logo" href="index.html" aria-label="TaskGo home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#6C3BFF" class="logo-diamond" d="M16 2 30 16 16 30 2 16Z"/><path fill="#fff" d="M16 9l7 7-7 7-7-7Z"/></svg>
+      <span>Task<span class="go">Go</span></span>
+    </a>
+    <button class="ws-switch" id="wsSwitch" aria-label="Workspace settings">
+      <span class="ws-badge" id="wsBadge">M</span>
+      <span style="min-width:0">
+        <span class="ws-name" id="wsName">My workspace</span><br>
+        <span class="ws-sub">Workspace</span>
+      </span>
+      <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m8 9 4-4 4 4M8 15l4 4 4-4"/></svg>
+    </button>
+    <p class="nav-label">Menu</p>
+    <nav class="side-nav" id="sideNav" aria-label="Main"></nav>
+    <button class="user-card" id="sideUserCard" aria-haspopup="menu" aria-expanded="false" aria-label="Open profile menu">
+      <span class="avatar" id="sideAvatar">G</span>
+      <span style="min-width:0">
+        <span class="u-name" id="sideUserName">Your workspace</span><br>
+        <span class="u-role" id="sideUserRole">Sign in required</span>
+      </span>
+    </button>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <h1 id="pageTitle">Dashboard</h1>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="searchInput" placeholder="Search tasks…" aria-label="Search tasks" autocomplete="off">
+        <span class="search-meta" id="searchMeta">
+          <span class="search-count" id="searchCount"></span>
+          <button class="search-clear" id="searchClear" aria-label="Clear search">✕</button>
+        </span>
+      </div>
+      <button class="bell-btn" id="bellBtn" aria-label="Notifications" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg>
+        <span class="bell-badge" id="bellBadge" style="display:none">0</span>
+      </button>
+      <button class="btn btn-primary btn-new" id="newTaskBtn" aria-label="Create new task">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span class="btn-new-label">New Task</span>
+      </button>
+      <button class="avatar-btn" id="topAvatarBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Open profile menu"><span class="avatar top-avatar" id="topAvatar" aria-hidden="true">G</span></button>
+    </header>
+    <main class="view" id="view" tabindex="-1"></main>
+  </div>
+</div>
+
+<div class="profile-menu" id="profileMenu" role="menu" aria-label="Profile"></div>
+<div class="palette-overlay" id="paletteOverlay">
+  <div class="palette" role="dialog" aria-modal="true" aria-label="Command palette">
+    <input type="search" id="paletteInput" placeholder="Search tasks, jump to a view, create…" aria-label="Command palette search" autocomplete="off">
+    <div class="palette-list" id="paletteList"></div>
+  </div>
+</div>
+<nav class="bottom-nav" id="bottomNav" aria-label="Main"></nav>
+
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle">New task</h2>
+      <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+    </div>
+    <form id="taskForm" novalidate>
+      <div class="field full" id="titleField">
+        <label for="fTitle">Title *</label>
+        <input class="input" id="fTitle" type="text" placeholder="What needs to be done?" maxlength="140" autocomplete="off">
+        <p class="error">Give the task a title first.</p>
+      </div>
+      <div class="field full">
+        <label for="fDesc">Description</label>
+        <textarea class="input" id="fDesc" placeholder="Add a few details…" maxlength="600"></textarea>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="fStatus">Status</label>
+          <select class="select" id="fStatus" style="width:100%">
+            <option value="todo">To Do</option>
+            <option value="process">In Process</option>
+            <option value="review">In Review</option>
+            <option value="done">Completed</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fDue">Due date</label>
+          <input class="input" id="fDue" type="date">
+        </div>
+        <div class="field">
+          <label>Priority</label>
+          <div class="seg" id="prioritySeg" role="group" aria-label="Priority">
+            <button type="button" data-priority="low">Low</button>
+            <button type="button" data-priority="medium">Medium</button>
+            <button type="button" data-priority="high">High</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="fAssignee">Assignee initials</label>
+          <input class="input" id="fAssignee" type="text" maxlength="3" placeholder="e.g. AA" autocomplete="off" style="text-transform:uppercase" list="memberInitials"><datalist id="memberInitials"></datalist>
+        </div>
+        <div class="field">
+          <label for="fRepeat">Repeat</label>
+          <select class="select" id="fRepeat" style="width:100%">
+            <option value="none">Does not repeat</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="fTags">Tags</label>
+          <input class="input" id="fTags" type="text" placeholder="Comma separated — e.g. design, launch" autocomplete="off">
+        </div>
+      </div>
+      <div id="modalSubtasks"></div>
+      <div id="modalComments"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-danger btn-sm" id="deleteBtn" style="display:none">Delete</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="completeBtn" style="display:none">Mark complete</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="cancelBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm" id="saveBtn">Save task</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<div class="auth-overlay open" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="auth-card">
+    <a class="logo" href="index.html" aria-label="TaskGo home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#6C3BFF" class="logo-diamond" d="M16 2 30 16 16 30 2 16Z"/><path fill="#fff" d="M16 9l7 7-7 7-7-7Z"/></svg>
+      <span>Task<span class="go">Go</span></span>
+    </a>
+    <h2 id="authTitle">Loading TaskGo</h2>
+    <p class="sub" id="authSub">Your boards, deadlines and team — synced across every device.</p>
+    <p class="sub" id="authInviteNote" style="display:none;color:var(--violet-deep);font-weight:700">You have a workspace invite — sign in or create an account to join.</p>
+    <div class="auth-status" id="authStatus" role="status">
+      <p class="hint" id="authStatusText">Loading your workspace…</p>
+      <button class="btn btn-primary" id="authRetryBtn" type="button" style="display:none;margin-top:14px">Try again</button>
+    </div>
+    <div class="auth-tabs" id="authTabs" role="tablist" aria-label="Account" style="display:none">
+      <button type="button" data-auth-tab="signup" class="on">Create account</button>
+      <button type="button" data-auth-tab="login">Sign in</button>
+    </div>
+    <form id="authForm" data-tab="signup" novalidate style="display:none">
+      <div class="field" id="authNameField">
+        <label for="authName">Your name</label>
+        <input class="input" id="authName" type="text" placeholder="Your full name" autocomplete="name" maxlength="80">
+      </div>
+      <div class="field">
+        <label for="authEmail">Email</label>
+        <input class="input" id="authEmail" type="email" placeholder="you@company.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="authPassword">Password</label>
+        <input class="input" id="authPassword" type="password" placeholder="At least 8 characters" autocomplete="current-password">
+      </div>
+      <p class="auth-error" id="authError" role="alert"></p>
+      <button class="btn btn-primary" id="authSubmit" type="submit" style="width:100%">Create account</button>
+      <div class="auth-alt">
+        <a href="#" id="authForgot">Forgot password?</a>
+        
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="overlay" id="panelOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+    <div class="modal-head">
+      <h2 id="panelTitle">Panel</h2>
+      <button class="modal-close" id="panelClose" aria-label="Close">✕</button>
+    </div>
+    <div id="panelBody"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden aria-label="Import JSON file">
+
+<script src="app-core.js"></script>
+<script src="app-cloud.js"></script>
+</body>
+</html>
