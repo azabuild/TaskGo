@@ -20,7 +20,7 @@ in one calm workspace.
 ## Tech
 
 - Static frontend (HTML/CSS/JavaScript, no build step)
-- Vercel serverless functions in `api/`
+- Serverless API functions in `api/`
 - Neon Postgres for accounts, workspaces, tasks and billing state
 - Paddle for subscription billing (merchant of record)
 
@@ -32,8 +32,8 @@ Serve the folder with any static server for the frontend:
 python3 -m http.server 8000
 ```
 
-The API functions run on Vercel; use the Vercel CLI (`vercel dev`) to run
-the full stack locally with your own environment variables.
+The API is a set of serverless functions in `api/`; run them with your
+preferred serverless runtime locally, with your own environment variables.
 
 ## Tests
 

@@ -1033,7 +1033,7 @@ function publicPlans(){
 }
 
 async function handleBilling(req, res, url){
-  /* Sub-routes arrive via vercel.json rewrites as ?action=, or by path. */
+  /* Sub-routes arrive via route rewrites as ?action=, or by path. */
   const pathAction = url.pathname.replace(/^\/api\/billing\/?/, '');
   const action = url.searchParams.get('action') || pathAction || '';
 
