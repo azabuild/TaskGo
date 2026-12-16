@@ -401,7 +401,7 @@ function renderModalComments(taskId){
   });
 }
 
-/* ----- billing (Paddle) ----- */
+/* ----- billing ----- */
 var billingInterval = 'monthly';
 function usageBar(label, used, limit){
   var pct = limit ? Math.min(100, Math.round(used / limit * 100)) : 0;
@@ -466,7 +466,7 @@ function renderBilling(b){
         (b.canManage ? '' : '<p class="hint">Only workspace owners and admins can change billing.</p>') +
         (b.hasSubscription
           ? '<div class="btn-row"><button class="btn btn-ghost btn-sm" id="portalBtn">Manage billing</button></div>' +
-            '<p class="hint">Invoices, payment method and cancellation live in the secure Paddle customer portal.</p>'
+            '<p class="hint">Invoices, payment method and cancellation live in the secure billing customer portal.</p>'
           : '')
       : '<div class="note">Paid plans are launching soon. Your Starter workspace stays free — ' +
         'upgrade options will appear here when billing opens.</div>');
@@ -492,11 +492,11 @@ function renderBilling(b){
     }).catch(function(){ portalBtn.disabled = false; toast('Network error. Try again.'); });
   });
 }
-var paddleLoading = null;
-function loadPaddle(){
+var billingLoading = null;
+function loadBillingCheckout(){
   if(window.Paddle) return Promise.resolve(window.Paddle);
-  if(!paddleLoading){
-    paddleLoading = new Promise(function(resolve, reject){
+  if(!billingLoading){
+    billingLoading = new Promise(function(resolve, reject){
       var script = document.createElement('script');
       script.src = 'https://cdn.paddle.com/paddle/v2/paddle.js';
       script.onload = function(){ resolve(window.Paddle); };
@@ -504,7 +504,7 @@ function loadPaddle(){
       document.head.appendChild(script);
     });
   }
-  return paddleLoading;
+  return billingLoading;
 }
 function startCheckout(plan, btn){
   btn.disabled = true;
@@ -517,10 +517,10 @@ function startCheckout(plan, btn){
       return null;
     }
     var cfg = r.json;
-    return loadPaddle().then(function(Paddle){
+    return loadBillingCheckout().then(function(sdk){
       btn.disabled = false;
-      if(cfg.environment === 'sandbox' && Paddle.Environment) Paddle.Environment.set('sandbox');
-      Paddle.Initialize({
+      if(cfg.environment === 'sandbox' && sdk.Environment) sdk.Environment.set('sandbox');
+      sdk.Initialize({
         token: cfg.clientToken,
         eventCallback: function(ev){
           if(ev && ev.name === 'checkout.completed'){
@@ -530,7 +530,7 @@ function startCheckout(plan, btn){
           }
         }
       });
-      Paddle.Checkout.open({
+      sdk.Checkout.open({
         items: [{priceId: cfg.priceId, quantity: cfg.quantity}],
         customer: {email: cfg.customerEmail},
         customData: cfg.customData,

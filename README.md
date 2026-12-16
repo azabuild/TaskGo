@@ -21,8 +21,8 @@ in one calm workspace.
 
 - Static frontend (HTML/CSS/JavaScript, no build step)
 - Serverless API functions in `api/`
-- Neon Postgres for accounts, workspaces, tasks and billing state
-- Paddle for subscription billing (merchant of record)
+- Postgres database for accounts, workspaces, tasks and billing state
+- Subscription billing through a merchant-of-record payment provider
 
 ## Run locally
 
@@ -44,21 +44,10 @@ node test/api.test.js
 The test suite runs the API handlers against a local SQLite database with
 the same SQL used in production.
 
-## Environment variables
+## Configuration
 
-Set these in your hosting provider — never commit real values:
-
-| Name | Purpose |
-| --- | --- |
-| `DATABASE_URL` | Neon Postgres connection string |
-| `PADDLE_ENV` | `sandbox` or `production` |
-| `PADDLE_CLIENT_TOKEN` | Paddle client-side token for checkout |
-| `PADDLE_API_KEY` | Paddle API key (customer portal sessions) |
-| `PADDLE_WEBHOOK_SECRET` | Paddle webhook destination secret |
-| `PADDLE_PRICE_PRO_MONTHLY` | Professional monthly price ID |
-| `PADDLE_PRICE_PRO_YEARLY` | Professional yearly price ID |
-| `PADDLE_PRICE_ENT_MONTHLY` | Enterprise monthly price ID |
-| `PADDLE_PRICE_ENT_YEARLY` | Enterprise yearly price ID |
+Configure database and billing credentials through your hosting
+provider's environment settings — never commit real values.
 
 ## Security
 

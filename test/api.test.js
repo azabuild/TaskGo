@@ -4,13 +4,13 @@
 process.env.TASKGO_SQLITE = ':memory:';
 const http = require('node:http');
 const assert = require('node:assert');
-process.env.PADDLE_WEBHOOK_SECRET = 'pdl_ntfset_testsecret';
-process.env.PADDLE_CLIENT_TOKEN = 'test_client_token';
-process.env.PADDLE_PRICE_PRO_MONTHLY = 'pri_test_pro_monthly';
-process.env.PADDLE_PRICE_PRO_YEARLY = 'pri_test_pro_yearly';
-process.env.PADDLE_PRICE_ENT_MONTHLY = 'pri_test_ent_monthly';
-process.env.PADDLE_PRICE_ENT_YEARLY = 'pri_test_ent_yearly';
-delete process.env.PADDLE_API_KEY;
+process.env.BILLING_WEBHOOK_SECRET = 'pdl_ntfset_testsecret';
+process.env.BILLING_CLIENT_TOKEN = 'test_client_token';
+process.env.BILLING_PRICE_PRO_MONTHLY = 'pri_test_pro_monthly';
+process.env.BILLING_PRICE_PRO_YEARLY = 'pri_test_pro_yearly';
+process.env.BILLING_PRICE_ENT_MONTHLY = 'pri_test_ent_monthly';
+process.env.BILLING_PRICE_ENT_YEARLY = 'pri_test_ent_yearly';
+delete process.env.BILLING_API_KEY;
 const crypto = require('node:crypto');
 const lib = require('../api/_lib');
 
@@ -170,24 +170,24 @@ function client(){
   assert.strictEqual(r.status, 503);
   assert.strictEqual(r.json.error, 'billing_not_configured');
 
-  function paddleEvent(eventId, type, data){
+  function billingEvent(eventId, type, data){
     const raw = JSON.stringify({ event_id: eventId, event_type: type, data });
     const ts = Math.floor(Date.now() / 1000);
-    const h1 = crypto.createHmac('sha256', process.env.PADDLE_WEBHOOK_SECRET)
+    const h1 = crypto.createHmac('sha256', process.env.BILLING_WEBHOOK_SECRET)
       .update(ts + ':' + raw).digest('hex');
     return { raw, header: 'ts=' + ts + ';h1=' + h1 };
   }
   /* signature unit checks */
-  const unit = paddleEvent('evt_unit', 'subscription.created', {});
-  assert.strictEqual(lib.verifyPaddleSignature(
-    unit.raw, unit.header, process.env.PADDLE_WEBHOOK_SECRET), true);
-  assert.strictEqual(lib.verifyPaddleSignature(
+  const unit = billingEvent('evt_unit', 'subscription.created', {});
+  assert.strictEqual(lib.verifyBillingSignature(
+    unit.raw, unit.header, process.env.BILLING_WEBHOOK_SECRET), true);
+  assert.strictEqual(lib.verifyBillingSignature(
     unit.raw, unit.header, 'wrong-secret'), false);
-  assert.strictEqual(lib.verifyPaddleSignature(
-    unit.raw + ' ', unit.header, process.env.PADDLE_WEBHOOK_SECRET), false);
+  assert.strictEqual(lib.verifyBillingSignature(
+    unit.raw + ' ', unit.header, process.env.BILLING_WEBHOOK_SECRET), false);
 
   /* invalid webhook signature rejected */
-  const bad = paddleEvent('evt_bad', 'subscription.created',
+  const bad = billingEvent('evt_bad', 'subscription.created',
     { id: 'sub_bad', customer_id: 'ctm_bad', status: 'active',
       custom_data: { workspace_id: ownerWs, plan: 'professional' } });
   r = await anon('POST', '/api/billing/webhook', null,
@@ -200,7 +200,7 @@ function client(){
     current_billing_period: { ends_at: new Date(Date.now() + 30*864e5).toISOString() },
     items: [{ price: { id: 'pri_test_pro_monthly' } }],
     custom_data: { workspace_id: ownerWs, plan: 'professional', interval: 'monthly' } };
-  const ev1 = paddleEvent('evt_sub_created', 'subscription.created', subData);
+  const ev1 = billingEvent('evt_sub_created', 'subscription.created', subData);
   r = await anon('POST', '/api/billing/webhook', null,
     { 'Paddle-Signature': ev1.header }, ev1.raw);
   assert.strictEqual(r.status, 200, JSON.stringify(r.json));
@@ -226,7 +226,7 @@ function client(){
     assert.strictEqual(r.status, 201, JSON.stringify(r.json));
     inviteTokens.push(r.json.invitePath.split('invite=')[1]);
   }
-  const evCancel = paddleEvent('evt_sub_canceled', 'subscription.canceled',
+  const evCancel = billingEvent('evt_sub_canceled', 'subscription.canceled',
     Object.assign({}, subData, { status: 'canceled' }));
   r = await anon('POST', '/api/billing/webhook', null,
     { 'Paddle-Signature': evCancel.header }, evCancel.raw);
@@ -260,7 +260,7 @@ function client(){
   assert.strictEqual(r.json.error, 'plan_limit_reached');
 
   /* transaction.completed can also activate a plan */
-  const evTx = paddleEvent('evt_tx_completed', 'transaction.completed',
+  const evTx = billingEvent('evt_tx_completed', 'transaction.completed',
     { id: 'txn_test1', customer_id: 'ctm_test1', subscription_id: 'sub_test1',
       billing_period: { ends_at: new Date(Date.now() + 30*864e5).toISOString() },
       items: [{ price: { id: 'pri_test_ent_yearly' } }],

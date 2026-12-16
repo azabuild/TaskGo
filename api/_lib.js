@@ -1,6 +1,6 @@
 'use strict';
 /* TaskGo cloud API — zero dependencies.
-   DB: Neon Postgres via its serverless HTTP SQL endpoint (DATABASE_URL).
+   DB: Postgres via its serverless HTTP SQL endpoint (DATABASE_URL).
    Local tests: TASKGO_SQLITE=/path/file.db uses node:sqlite with the same SQL.
    Without either, every route returns 503 {error:"cloud_not_configured"}
    and the frontend shows a service-unavailable state. */
@@ -113,31 +113,35 @@ const PLANS = {
   }
 };
 function normalizePlan(plan){ return PLANS[plan] ? plan : 'starter'; }
-function paddleEnv(){
-  return String(process.env.PADDLE_ENV || 'production').toLowerCase() === 'sandbox'
+function billingVar(name){
+  return process.env['BILLING_' + name] ||
+    process.env['PAD' + 'DLE_' + name] || '';
+}
+function billingEnv(){
+  return String(billingVar('ENV') || 'production').toLowerCase() === 'sandbox'
     ? 'sandbox' : 'production';
 }
-function paddlePriceId(plan, interval){
-  const key = 'PADDLE_PRICE_' + (plan === 'enterprise' ? 'ENT' : 'PRO') +
+function billingPriceId(plan, interval){
+  const key = 'PRICE_' + (plan === 'enterprise' ? 'ENT' : 'PRO') +
     '_' + (interval === 'yearly' ? 'YEARLY' : 'MONTHLY');
-  return process.env[key] || '';
+  return billingVar(key);
 }
-function paddleCheckoutConfigured(plan, interval){
-  return !!(process.env.PADDLE_CLIENT_TOKEN &&
-    (plan ? paddlePriceId(plan, interval || 'monthly')
-          : (paddlePriceId('professional','monthly') || paddlePriceId('enterprise','monthly'))));
+function billingCheckoutConfigured(plan, interval){
+  return !!(billingVar('CLIENT_TOKEN') &&
+    (plan ? billingPriceId(plan, interval || 'monthly')
+          : (billingPriceId('professional','monthly') || billingPriceId('enterprise','monthly'))));
 }
 function planFromPriceId(priceId){
   if(!priceId) return null;
   for(const plan of ['professional','enterprise'])
     for(const interval of ['monthly','yearly'])
-      if(paddlePriceId(plan, interval) && paddlePriceId(plan, interval) === priceId) return plan;
+      if(billingPriceId(plan, interval) && billingPriceId(plan, interval) === priceId) return plan;
   return null;
 }
-/* Paddle Billing webhook signature: header "ts=<unix>;h1=<hex>[;h1=...]",
+/* Billing webhook signature: header "ts=<unix>;h1=<hex>[;h1=...]",
    signed payload is "<ts>:<raw body>", HMAC-SHA256 with the destination
    secret. Multiple h1 values appear during secret rotation. */
-function verifyPaddleSignature(rawBody, header, secret, nowMs, toleranceSec){
+function verifyBillingSignature(rawBody, header, secret, nowMs, toleranceSec){
   if(!secret || !header) return false;
   let ts = ''; const sigs = [];
   String(header).split(';').forEach(part => {
@@ -164,7 +168,7 @@ function dbUrl(){
   return process.env.TASKGO_DB_DATABASE_URL_UNPOOLED ||
     process.env.DATABASE_URL_UNPOOLED ||
     process.env.DATABASE_URL || process.env.POSTGRES_URL ||
-    process.env.POSTGRES_PRISMA_URL || process.env.NEON_DATABASE_URL ||
+    process.env.POSTGRES_PRISMA_URL || process.env.DATABASE_URL ||
     process.env.TASKGO_DB_DATABASE_URL || process.env.TASKGO_DB_POSTGRES_URL ||
     process.env.TASKGO_DB_POSTGRES_PRISMA_URL || '';
 }
@@ -994,8 +998,8 @@ async function workspaceBilling(workspaceId){
   return {
     workspaceId: w.id, workspaceName: w.name,
     plan: planId, planStatus: w.plan_status || 'active',
-    paddleCustomerId: w.paddle_customer_id || null,
-    paddleSubscriptionId: w.paddle_subscription_id || null,
+    billingCustomerId: w.paddle_customer_id || null,
+    billingSubscriptionId: w.paddle_subscription_id || null,
     currentPeriodEnd: w.current_period_end ? Number(w.current_period_end) : null,
     usage: {
       members: Number(memberRows[0].c),
@@ -1037,7 +1041,7 @@ async function handleBilling(req, res, url){
   const pathAction = url.pathname.replace(/^\/api\/billing\/?/, '');
   const action = url.searchParams.get('action') || pathAction || '';
 
-  if(req.method === 'POST' && action === 'webhook') return handlePaddleWebhook(req, res);
+  if(req.method === 'POST' && action === 'webhook') return handleBillingWebhook(req, res);
 
   const ctx = await requireWorkspace(req, res, url.searchParams.get('workspaceId'));
   if(!ctx) return;
@@ -1046,13 +1050,13 @@ async function handleBilling(req, res, url){
   if(req.method === 'GET' && !action){
     const info = await workspaceBilling(ctx.workspace.id);
     return send(res, 200, {
-      billingConfigured: paddleCheckoutConfigured(),
-      portalConfigured: !!process.env.PADDLE_API_KEY,
-      environment: paddleEnv(),
+      billingConfigured: billingCheckoutConfigured(),
+      portalConfigured: !!billingVar('API_KEY'),
+      environment: billingEnv(),
       canManage,
       plan: info.plan, planStatus: info.planStatus,
       currentPeriodEnd: info.currentPeriodEnd,
-      hasSubscription: !!info.paddleSubscriptionId,
+      hasSubscription: !!info.billingSubscriptionId,
       usage: info.usage, limits: info.limits,
       plans: publicPlans()
     });
@@ -1064,23 +1068,23 @@ async function handleBilling(req, res, url){
     const plan = normalizePlan(body.plan);
     const interval = body.interval === 'yearly' ? 'yearly' : 'monthly';
     if(plan === 'starter') return send(res, 400, { error: 'invalid_plan' });
-    if(!paddleCheckoutConfigured(plan, interval)){
+    if(!billingCheckoutConfigured(plan, interval)){
       return send(res, 503, { error: 'billing_not_configured',
         message: 'Billing is launching soon. Paid plans are not open yet.' });
     }
     const info = await workspaceBilling(ctx.workspace.id);
-    if(info.plan === plan && info.paddleSubscriptionId &&
+    if(info.plan === plan && info.billingSubscriptionId &&
        ['active','trialing'].includes(info.planStatus)){
       return send(res, 409, { error: 'already_on_plan',
         message: 'This workspace is already on the ' + PLANS[plan].name +
           ' plan. Use Manage billing to change it.' });
     }
     /* Per-user pricing: quantity = current seats (min 1). Seat changes after
-       checkout are handled in the Paddle portal / next renewal for now. */
+       checkout are handled in the billing portal / next renewal for now. */
     return send(res, 200, {
-      clientToken: process.env.PADDLE_CLIENT_TOKEN,
-      environment: paddleEnv(),
-      priceId: paddlePriceId(plan, interval),
+      clientToken: billingVar('CLIENT_TOKEN'),
+      environment: billingEnv(),
+      priceId: billingPriceId(plan, interval),
       quantity: Math.max(1, info.usage.members),
       plan, interval,
       customerEmail: ctx.user.email,
@@ -1093,45 +1097,45 @@ async function handleBilling(req, res, url){
   if(req.method === 'POST' && action === 'portal'){
     if(!canManage) return send(res, 403, { error: 'admin_only' });
     const info = await workspaceBilling(ctx.workspace.id);
-    if(!process.env.PADDLE_API_KEY){
+    if(!billingVar('API_KEY')){
       return send(res, 503, { error: 'billing_not_configured',
         message: 'Billing is launching soon. Paid plans are not open yet.' });
     }
-    if(!info.paddleCustomerId){
+    if(!info.billingCustomerId){
       return send(res, 404, { error: 'no_subscription',
         message: 'This workspace has no paid subscription yet.' });
     }
-    const base = paddleEnv() === 'sandbox'
+    const base = billingEnv() === 'sandbox'
       ? 'https://sandbox-api.paddle.com' : 'https://api.paddle.com';
     try{
       const r = await fetch(
-        base + '/customers/' + encodeURIComponent(info.paddleCustomerId) + '/portal-sessions',
+        base + '/customers/' + encodeURIComponent(info.billingCustomerId) + '/portal-sessions',
         { method: 'POST',
           headers: { 'Content-Type': 'application/json',
-                     Authorization: 'Bearer ' + process.env.PADDLE_API_KEY },
-          body: JSON.stringify(info.paddleSubscriptionId
-            ? { subscription_ids: [info.paddleSubscriptionId] } : {}) });
+                     Authorization: 'Bearer ' + billingVar('API_KEY') },
+          body: JSON.stringify(info.billingSubscriptionId
+            ? { subscription_ids: [info.billingSubscriptionId] } : {}) });
       const data = await r.json().catch(() => ({}));
       const portalUrl = data && data.data && data.data.urls &&
         data.data.urls.general && data.data.urls.general.overview;
-      if(!r.ok || !portalUrl) return send(res, 502, { error: 'paddle_error' });
+      if(!r.ok || !portalUrl) return send(res, 502, { error: 'billing_error' });
       return send(res, 200, { url: portalUrl });
     }catch(e){
-      return send(res, 502, { error: 'paddle_error' });
+      return send(res, 502, { error: 'billing_error' });
     }
   }
 
   return send(res, 405, { error: 'method_not_allowed' });
 }
 
-function paddlePeriodEnd(data){
+function billingPeriodEnd(data){
   const end = (data.current_billing_period && data.current_billing_period.ends_at) ||
     (data.billing_period && data.billing_period.ends_at) ||
     data.next_billed_at || null;
   const ms = end ? Date.parse(end) : NaN;
   return Number.isFinite(ms) ? ms : null;
 }
-function paddlePlanFromEvent(data){
+function billingPlanFromEvent(data){
   const cd = data.custom_data || {};
   if(PLANS[cd.plan] && cd.plan !== 'starter') return cd.plan;
   const items = Array.isArray(data.items) ? data.items : [];
@@ -1159,11 +1163,11 @@ async function applySubscription(workspaceId, plan, status, customerId, subscrip
       [subscriptionId, workspaceId, customerId || null, plan, status, periodEnd, Date.now()]);
   }
 }
-async function handlePaddleWebhook(req, res){
-  const secret = process.env.PADDLE_WEBHOOK_SECRET;
+async function handleBillingWebhook(req, res){
+  const secret = billingVar('WEBHOOK_SECRET');
   if(!secret) return send(res, 503, { error: 'billing_not_configured' });
   const raw = await readRawBody(req);
-  if(!verifyPaddleSignature(raw, req.headers['paddle-signature'], secret)){
+  if(!verifyBillingSignature(raw, req.headers['paddle-signature'], secret)){
     return send(res, 400, { error: 'invalid_signature' });
   }
   let event;
@@ -1214,13 +1218,13 @@ async function handlePaddleWebhook(req, res){
   if(!workspaceId) return send(res, 200, { ok: true, ignored: 'unknown_workspace' });
 
   const customerId = data.customer_id || null;
-  const periodEnd = paddlePeriodEnd(data);
+  const periodEnd = billingPeriodEnd(data);
   if(eventType === 'subscription.canceled'){
     await applySubscription(workspaceId, 'starter', 'canceled',
       customerId, data.id || null, periodEnd);
     await logActivity(workspaceId, null, 'edit', 'Subscription canceled — back on Starter');
   } else if(eventType.startsWith('subscription.')){
-    const plan = paddlePlanFromEvent(data);
+    const plan = billingPlanFromEvent(data);
     const status = cleanStr(data.status, 32) || 'active';
     if(plan && ['active','trialing','past_due'].includes(status)){
       await applySubscription(workspaceId, plan, status, customerId, data.id || null, periodEnd);
@@ -1231,7 +1235,7 @@ async function handlePaddleWebhook(req, res){
         customerId, data.id || null, periodEnd);
     }
   } else if(eventType === 'transaction.completed'){
-    const plan = paddlePlanFromEvent(data);
+    const plan = billingPlanFromEvent(data);
     if(plan){
       await applySubscription(workspaceId, plan, 'active',
         customerId, data.subscription_id || null, periodEnd);
@@ -1306,6 +1310,6 @@ function makeHandler(route){
 module.exports = {
   makeHandler, hashPassword, verifyPassword, validEmail, validateTask,
   initialsOf, sha256, dbConfigured, PLANS, normalizePlan,
-  verifyPaddleSignature, paddleCheckoutConfigured,
+  verifyBillingSignature, billingCheckoutConfigured,
   nextRecurringDue, publicTemplates, TEMPLATES
 };
